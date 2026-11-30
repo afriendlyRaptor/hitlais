@@ -13,7 +13,7 @@ import { QuestionnaireStep } from './steps/QuestionnaireStep';
 import { ComparisonStep } from './steps/comparison/ComparisonStep';
 import { TaskStep } from './steps/task/TaskStep';
 import { StudyProgressContext } from '~/components/app-bar';
-import { COMPARISONS } from '~/config';
+import { COMPARISONS, ENABLE_ADMIN } from '~/config';
 
 type Props = {
   userId: string;
@@ -114,17 +114,21 @@ export function StudyFlow({ userId }: Props) {
 
   return (
     <AdminProvider
-      value={{
-        isAdmin,
-        unlock,
-        lock,
-        steps: [...plan.steps.map(stepLabel), 'Finish'],
-        currentIndex: stepIndex,
-        jumpTo: (index) => {
-          logAction('admin_jump', { from: stepIndex, to: index });
-          jumpTo(index);
-        },
-      }}
+      value={
+        ENABLE_ADMIN
+          ? {
+              isAdmin,
+              unlock,
+              lock,
+              steps: [...plan.steps.map(stepLabel), 'Finish'],
+              currentIndex: stepIndex,
+              jumpTo: (index) => {
+                logAction('admin_jump', { from: stepIndex, to: index });
+                jumpTo(index);
+              },
+            }
+          : null
+      }
     >
       <StudyProgressContext.Provider value={progress}>
         {renderStep()}
