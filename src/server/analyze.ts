@@ -14,6 +14,7 @@ export interface AnalyzeResult {
   bertscore_recall: number;
   bertscore_f1: number;
   summary: string;
+  model_used: string;
   response_time_seconds: number;
 }
 

@@ -52,6 +52,7 @@ export function useSummaryAnalysis(
         selected_indexes: entry.selected,
         summary_length: result.summary.length,
         generated_summary: result.summary,
+        model_used: result.model_used,
         reference_summary: referenceSummary,
         response_time_seconds: result.response_time_seconds,
       });
