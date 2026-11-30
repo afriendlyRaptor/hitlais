@@ -15,32 +15,26 @@ export const studyTasks: Record<string, StudyTaskConfig> = {
     title: 'Task A',
     description: '',
     instructions: `
-You have about 20 minutes to try a new way of creating summaries. Your feedback
-and experience are very valuable for the further development of this project.
+In the next roughly 20 minutes you will have the opportunity to test a new way of creating summaries. Your feedback and experience are very valuable for the further development of this project.
 
-On the following pages you will complete a task and then rate how effective
-and useful the tools provided to you were.
-
-During the task, a text is shown on the left half of the screen. You can
-select sentences from it by clicking on them.
+On the next page a text and a summary will be presented to you. Clicking on the text will allow you to select sentences.
 {{image:select_notSelect.png}}
+    The selected sentences will be given to an automatic summarization tool, which generates a new summary. The green flash indicates that the automatic summary was completed.
 
-A summary is then generated automatically from the selected sentences.
-This summary is shown on the right side.
+Your challenge is to create the best possible summary by selecting sentences.
+Will you be able to improve upon the starting summary?
+You can submit your summary at any time if you think it's the best you can do.
 
-Below the summary, you can use the history to go back to an earlier version.
+You can return to previous versions using the history.
 {{image:history.png}}
 
-At the bottom of the page there are buttons for selecting sentences
-automatically. You can also clear your selection here.
+You can try your luck by choosing a random selection.
 {{image:selection_controlls.png}}
+After you have completed the challenge a short questionnaire will ask you about your experience.
 
-Your task is to improve the quality of the generated summary by choosing
-important sentences from the text. You can change your sentence selection as
-often as you like.
+{{image:competition.png}}
 
-Try to create the best summary you can within the time limit. Once you are
-happy with the result, you can submit your summary at any time.
+Good Luck!!!
 `,
     showScore: false,
     timeLimitSeconds: 1200, // 20 min

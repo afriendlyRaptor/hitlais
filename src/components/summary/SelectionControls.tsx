@@ -77,7 +77,7 @@ export function SelectionControls({
           onClick={onClear}
           disabled={!canClear}
         >
-          Clear selection
+          Clear all
         </LoggedButton>
 
         <LoggedButton

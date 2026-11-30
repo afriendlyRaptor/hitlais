@@ -19,7 +19,7 @@ export function InstructionsStep({ taskId, onContinue }: Props) {
 
       {timeLimitSeconds != null && (
         <Typography sx={{ mt: 3, fontWeight: 600 }}>
-          Time limit: {Math.round(timeLimitSeconds / 60)} minutes
+          Challenge time: {Math.round(timeLimitSeconds / 60)} minutes
         </Typography>
       )}
     </StepLayout>
