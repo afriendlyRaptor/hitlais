@@ -27,6 +27,7 @@ def main():
         "date_begin",
         "date_end",
         "documenttype",
+        "document_type_id",
     ]
 
     available_columns = [
@@ -69,6 +70,7 @@ def main():
             "preview": text[:100].replace("\n", " "),
             "summary": summary.replace("\n", " "),
             "type": row.get("documenttype"),
+            "type_id": row.get("document_type_id"),
         })
         documentIds.append(docId)
 
@@ -86,6 +88,7 @@ def main():
                 f"Length: {document['length']}\n"
                 f"Summary: {document['summary']}\n"
                 f"Type: {document['type']}\n"
+                f"TypeId: {document['type_id']}\n"
                 f"{'-' * 80}\n"
             )
         file.write(str(documentIds))
