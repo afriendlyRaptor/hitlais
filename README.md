@@ -54,7 +54,7 @@ To remove the panel completely for the real study, set `ENABLE_ADMIN = false` in
 
 ## Logs
 
-Events are written to `logs/<userId>_<date>.jsonl` in the app's working directory. In production this folder is mounted as a volume by the compose setup. Each generated summary is logged with its scores and the model that produced it (`model_used`).
+Events are written to `logs/<date>_<userId>.jsonl` in the app's working directory. In production this folder is mounted as a volume by the compose setup. Each generated summary is logged with its scores and the model that produced it (`model_used`).
 
 Export with the log token (the token whose SHA-256 is set in `LOG_EXPORT_TOKEN_SHA256`):
 

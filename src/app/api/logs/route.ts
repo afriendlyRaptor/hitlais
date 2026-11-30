@@ -6,8 +6,9 @@ export const dynamic = 'force-dynamic';
 
 const LOG_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), 'logs');
 
-// Same names writeLog creates: <userId>_<YYYY-MM-DD>.jsonl
-const LOG_FILE = /^[a-zA-Z0-9_-]+_\d{4}-\d{2}-\d{2}\.jsonl$/;
+// Names writeLog creates: <YYYY-MM-DD>_<userId>.jsonl (older files: <userId>_<YYYY-MM-DD>.jsonl)
+const LOG_FILE =
+  /^(\d{4}-\d{2}-\d{2}_[a-zA-Z0-9_-]+|[a-zA-Z0-9_-]+_\d{4}-\d{2}-\d{2})\.jsonl$/;
 
 /** The request must carry `Authorization: Bearer <token>` matching the stored hash. */
 function isAuthorized(request: Request) {

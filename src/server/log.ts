@@ -5,7 +5,7 @@ import path from 'path';
 
 const LOG_DIR = path.resolve('logs');
 
-/** Appends one log entry to the user's JSONL file (one file per user per day). */
+/** Appends one log entry to the user's JSONL file (one file per user per day, named <date>_<userId>). */
 export async function writeLog(entry: Record<string, unknown>) {
   // Validate the minimum required fields.
   if (
@@ -25,7 +25,7 @@ export async function writeLog(entry: Record<string, unknown>) {
 
   const date = new Date().toISOString().slice(0, 10);
   const userId = String(entry.userId).replace(/[^a-zA-Z0-9_-]/g, '_');
-  const filePath = path.join(LOG_DIR, `${userId}_${date}.jsonl`);
+  const filePath = path.join(LOG_DIR, `${date}_${userId}.jsonl`);
 
   try {
     fs.mkdirSync(LOG_DIR, { recursive: true });
