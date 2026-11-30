@@ -37,9 +37,12 @@ export function NextTaskButton({ disabled = false, onConfirm }: Props) {
         disabled={disabled}
         sx={{
           ...largePillSx,
+          minWidth: { xs: 80, md: 160 },
+          px: { xs: 2, md: 4 },
+          py: { xs: 1.25, md: 1.75 },
           position: 'fixed',
-          right: 24,
-          bottom: 24,
+          right: { xs: 12, md: 24 },
+          bottom: { xs: 12, md: 24 },
           zIndex: 1100,
         }}
       >

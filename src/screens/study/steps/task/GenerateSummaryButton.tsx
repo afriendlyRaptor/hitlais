@@ -13,9 +13,12 @@ export function GenerateSummaryButton({ isAnalyzing, onClick }: Props) {
     <Box
       sx={{
         position: 'fixed',
-        left: '50%',
-        top: '50%',
-        transform: 'translate(-50%, -50%)',
+        // Small screens: bottom right, above the Next button.
+        left: { xs: 'auto', md: '50%' },
+        right: { xs: 8, md: 'auto' },
+        top: { xs: 'auto', md: '50%' },
+        bottom: { xs: 104, md: 'auto' },
+        transform: { xs: 'none', md: 'translate(-50%, -50%)' },
       }}
     >
       <Button
@@ -24,8 +27,8 @@ export function GenerateSummaryButton({ isAnalyzing, onClick }: Props) {
         disabled={isAnalyzing}
         sx={{
           ...pillSx,
-          width: 50,
-          height: 80,
+          width: { xs: 44, md: 50 },
+          height: { xs: 44, md: 80 },
           minWidth: 40,
           padding: 0,
           boxShadow: 4,

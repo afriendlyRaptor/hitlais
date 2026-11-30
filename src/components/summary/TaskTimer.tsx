@@ -18,8 +18,10 @@ export function TaskTimer({ seconds, onExpire }: TaskTimerProps) {
     <Box
       sx={{
         position: 'fixed',
-        right: 200,
-        bottom: 27,
+        // Small screens: top right, below the app bar.
+        right: { xs: 16, md: 200 },
+        top: { xs: 72, md: 'auto' },
+        bottom: { md: 27 },
         zIndex: 1100,
 
         display: 'flex',
@@ -31,7 +33,7 @@ export function TaskTimer({ seconds, onExpire }: TaskTimerProps) {
         borderRadius: '999px',
 
         px: 2,
-        py: 1.25,
+        py: { xs: 0.5, md: 1.25 },
 
         boxShadow: 4,
       }}

@@ -25,9 +25,11 @@ export function SelectionControls({
     <Box
       sx={{
         position: 'fixed',
-        bottom: 24,
-        left: '50%',
-        transform: 'translateX(-50%)',
+        bottom: { xs: 12, md: 24 },
+        // Small screens: fills the row left of the Next button (12px + 80px + 12px).
+        left: { xs: 12, md: '50%' },
+        right: { xs: 104, md: 'auto' },
+        transform: { xs: 'none', md: 'translateX(-50%)' },
         zIndex: 1100,
 
         display: 'flex',
@@ -55,13 +57,16 @@ export function SelectionControls({
         variant="outlined"
         aria-label="Sentence selection actions"
         sx={{
+          width: { xs: '100%', md: 'auto' },
           '& .MuiButton-root': {
-            minWidth: 120,
-            px: 2,
-            py: 1.25,
+            flex: { xs: 1, md: '0 1 auto' },
+            minWidth: { xs: 0, md: 120 },
+            px: { xs: 0.5, md: 2 },
+            py: { xs: 0.75, md: 1.25 },
             border: 'none',
             borderRadius: '999px',
-            fontSize: '0.95rem',
+            fontSize: { xs: '0.75rem', md: '0.95rem' },
+            lineHeight: { xs: 1.2, md: 1.75 },
             fontWeight: 600,
             textTransform: 'none',
           },

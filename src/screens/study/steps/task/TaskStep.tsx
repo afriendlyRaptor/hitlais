@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import { Box, useMediaQuery, useTheme } from '@mui/material';
 import { DrawerAppBar } from '~/components/app-bar';
 import {
   HistoryButton,
@@ -7,6 +7,7 @@ import {
   SelectionControls,
   SentenceText,
   SummaryBox,
+  SummaryDrawer,
   TaskTimer,
 } from '~/components/summary';
 import { ConfirmDialog } from '~/components/common';
@@ -36,6 +37,8 @@ export function TaskStep({ taskId, documentId, onFinish }: Props) {
   const session = useTaskSession(taskId, documentId);
   const { selection, history } = session;
   const [timeUp, setTimeUp] = useState(false);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   const tasks: Record<string, StudyTaskConfig> = Object.fromEntries(
     STUDY_BLOCKS.map(({ taskId }) => [taskId, getStudyTask(taskId)])
@@ -87,12 +90,15 @@ export function TaskStep({ taskId, documentId, onFinish }: Props) {
         sx={{
           display: 'grid',
 
-          // Left content | button space | right content
-          gridTemplateColumns: 'minmax(0, 1fr) 20px minmax(0, 1fr)',
+          // Left content | button space | right content (text only on small screens)
+          gridTemplateColumns: isMobile
+            ? '1fr'
+            : 'minmax(0, 1fr) 20px minmax(0, 1fr)',
 
           columnGap: 3,
           alignItems: 'start',
-          p: 4,
+          p: isMobile ? 2 : 4,
+          pr: isMobile ? 6 : 4, // keeps the text clear of the summary tabs
         }}
       >
         {/* Sentence selection */}
@@ -123,36 +129,40 @@ export function TaskStep({ taskId, documentId, onFinish }: Props) {
           </DocumentGate>
         </Box>
 
-        {/* Reserved middle column */}
-        <Box sx={{ width: 80 }} />
+        {!isMobile && (
+          <>
+            {/* Reserved middle column */}
+            <Box sx={{ width: 80 }} />
 
-        {/* Summary */}
-        <Box
-          sx={{
-            position: 'sticky',
-            top: 100,
-            alignSelf: 'flex-start',
+            {/* Summary */}
+            <Box
+              sx={{
+                position: 'sticky',
+                top: 100,
+                alignSelf: 'flex-start',
 
-            // Scrolls on its own and stays clear of the floating bottom controls
-            maxHeight: 'calc(100vh - 100px)',
-            overflowY: 'auto',
-            p: 0.5,
-            pb: 15,
-          }}
-        >
-          <SummaryBox
-            summary={session.summary}
-            isLoading={session.isAnalyzing}
-          />
-          {showScore && (
-            <ScoreDisplayPanel
-              history={history.entries}
-              activeId={history.activeId}
-              onSelect={restore}
-            />
-          )}
-          <HistoryButton {...historyPanel} />
-        </Box>
+                // Scrolls on its own and stays clear of the floating bottom controls
+                maxHeight: 'calc(100vh - 100px)',
+                overflowY: 'auto',
+                p: 0.5,
+                pb: 15,
+              }}
+            >
+              <SummaryBox
+                summary={session.summary}
+                isLoading={session.isAnalyzing}
+              />
+              {showScore && (
+                <ScoreDisplayPanel
+                  history={history.entries}
+                  activeId={history.activeId}
+                  onSelect={restore}
+                />
+              )}
+              <HistoryButton {...historyPanel} />
+            </Box>
+          </>
+        )}
       </Box>
       <GenerateSummaryButton
         isAnalyzing={session.isAnalyzing}
@@ -162,6 +172,13 @@ export function TaskStep({ taskId, documentId, onFinish }: Props) {
         disabled={!session.summary.trim() || session.isAnalyzing}
         onConfirm={onFinish}
       />
+      {isMobile && (
+        <SummaryDrawer
+          summary={session.summary}
+          isAnalyzing={session.isAnalyzing}
+          {...historyPanel}
+        />
+      )}
       <ConfirmDialog
         open={timeUp}
         id="time-up-dialog"
