@@ -45,19 +45,19 @@ export function AdminDialog({ open, onClose }: Props) {
               autoFocus
               fullWidth
               type="password"
-              label="Passwort"
+              label="Password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               error={failed}
-              helperText={failed ? 'Falsches Passwort' : ' '}
+              helperText={failed ? 'Wrong password' : ' '}
               sx={{ mt: 1 }}
             />
           </DialogContent>
 
           <DialogActions>
-            <Button onClick={onClose}>Abbrechen</Button>
+            <Button onClick={onClose}>Cancel</Button>
             <Button type="submit" variant="contained">
-              Entsperren
+              Unlock
             </Button>
           </DialogActions>
         </Box>
@@ -67,7 +67,7 @@ export function AdminDialog({ open, onClose }: Props) {
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
-      <DialogTitle>Admin: Schritt wählen</DialogTitle>
+      <DialogTitle>Admin: Choose step</DialogTitle>
 
       <DialogContent dividers sx={{ p: 0 }}>
         <List disablePadding>
@@ -94,9 +94,9 @@ export function AdminDialog({ open, onClose }: Props) {
             onClose();
           }}
         >
-          Sperren
+          Lock
         </Button>
-        <Button onClick={onClose}>Schließen</Button>
+        <Button onClick={onClose}>Close</Button>
       </DialogActions>
     </Dialog>
   );

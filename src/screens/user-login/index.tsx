@@ -59,7 +59,7 @@ export default function Login() {
           <Typography variant="body1" color="text.secondary">
             {ALLOW_MANUAL_USER_ID
               ? 'Please enter your name to continue.'
-              : 'Sie sind nicht angemeldet.'}
+              : 'You are not logged in.'}
           </Typography>
         </Box>
 

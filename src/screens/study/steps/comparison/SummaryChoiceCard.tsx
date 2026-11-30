@@ -29,7 +29,7 @@ export function SummaryChoiceCard({ option, selected, onSelect }: Props) {
         control={<Radio />}
         label={
           <Typography sx={{ fontWeight: 600 }}>
-            Zusammenfassung {option.position}
+            Summary {option.position}
           </Typography>
         }
         sx={{

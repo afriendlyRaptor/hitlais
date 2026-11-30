@@ -23,7 +23,7 @@ export function HistoryButton(history: HistoryPanel) {
         onClick={handleToggle}
         sx={{ mt: 2 }}
       >
-        Verlauf
+        History
       </Button>
 
       <HistoryList open={open} {...history} />

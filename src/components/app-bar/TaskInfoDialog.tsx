@@ -21,14 +21,14 @@ type Props = TaskInfo & {
 export function TaskInfoDialog({ open, onClose, instructions }: Props) {
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>Aufgabe</DialogTitle>
+      <DialogTitle>Task</DialogTitle>
 
       <DialogContent>
         <InstructionText text={instructions} />
       </DialogContent>
 
       <DialogActions>
-        <Button onClick={onClose}>Schließen</Button>
+        <Button onClick={onClose}>Close</Button>
       </DialogActions>
     </Dialog>
   );

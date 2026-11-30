@@ -72,7 +72,7 @@ export function ComparisonForm({
     <StepLayout
       onSubmit={handleSubmit}
       isSubmitting={form.isSubmitting}
-      submitLabel="Abschließen"
+      submitLabel="Finish"
     >
       <StepHeader title={title} description={description} />
 
@@ -87,7 +87,7 @@ export function ComparisonForm({
         }}
       >
         <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1.5 }}>
-          Welche Zusammenfassung finden Sie besser?
+          Which summary do you think is better?
         </Typography>
 
         <RadioGroup
@@ -115,7 +115,7 @@ export function ComparisonForm({
 
       {choiceMissing && (
         <ValidationMessage>
-          Bitte wählen Sie eine der beiden Zusammenfassungen aus.
+          Please choose one of the two summaries.
         </ValidationMessage>
       )}
 
@@ -130,8 +130,8 @@ export function ComparisonForm({
 
       {form.submitAttempted && !form.isComplete && (
         <ValidationMessage mt={2}>
-          Bitte wählen Sie eine Zusammenfassung aus und beantworten Sie alle
-          Fragen, bevor Sie fortfahren.
+          Please choose a summary and answer all questions before
+          continuing.
         </ValidationMessage>
       )}
     </StepLayout>

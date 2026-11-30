@@ -17,10 +17,10 @@ export interface StudyPlan {
 export const stepId = (step: StudyStep) => `${step.kind}:${step.taskId}`;
 
 const STEP_LABELS: Record<StudyStep['kind'], string> = {
-  instructions: 'Anleitung',
-  task: 'Aufgabe',
-  questionnaire: 'Fragebogen',
-  comparison: 'Vergleich',
+  instructions: 'Instructions',
+  task: 'Task',
+  questionnaire: 'Questionnaire',
+  comparison: 'Comparison',
 };
 
 export const stepLabel = (step: StudyStep) =>

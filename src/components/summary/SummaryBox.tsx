@@ -15,7 +15,7 @@ export function SummaryBox({ summary, isLoading }: SummaryProps) {
 
   return (
     <Box sx={{ flex: 1 }}>
-      <Typography variant="h5">Zusammenfassung</Typography>
+      <Typography variant="h5">Summary</Typography>
 
       <Box
         sx={{

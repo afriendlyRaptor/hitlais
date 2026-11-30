@@ -23,14 +23,14 @@ export function DocumentGate({ isLoading, error, onRetry, children }: Props) {
     return (
       <Box sx={{ ...centeredSx, flexDirection: 'column', gap: 2 }}>
         <Typography color="error">
-          Das Dokument konnte nicht geladen werden.
+          The document could not be loaded.
         </Typography>
         <LoggedButton
           logId="document_retry"
           variant="outlined"
           onClick={onRetry}
         >
-          Erneut versuchen
+          Try again
         </LoggedButton>
       </Box>
     );

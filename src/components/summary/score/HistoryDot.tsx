@@ -30,8 +30,8 @@ export function HistoryDot({ cx, cy, entry, active, onSelect }: Props) {
     >
       <title>
         {active
-          ? `${Math.round(entry.score)} Punkte (angezeigt)`
-          : `${Math.round(entry.score)} Punkte – klicken, um zu dieser Version zurückzukehren`}
+          ? `${Math.round(entry.score)} points (shown)`
+          : `${Math.round(entry.score)} points – click to return to this version`}
       </title>
 
       {/* larger invisible target, easier to hit */}

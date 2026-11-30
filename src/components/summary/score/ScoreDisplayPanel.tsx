@@ -52,7 +52,7 @@ export function ScoreDisplayPanel({ history, activeId, onSelect }: Props) {
             variant="caption"
             sx={{ color: 'text.secondary', fontSize: '0.7rem', lineHeight: 1 }}
           >
-            Punkt anklicken, um die Version zu laden.
+            Click a point to load that version.
           </Typography>
 
           <Typography

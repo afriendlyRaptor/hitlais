@@ -16,7 +16,7 @@ export function StepLayout({
   children,
   onSubmit,
   isSubmitting = false,
-  submitLabel = 'Weiter',
+  submitLabel = 'Next',
 }: Props) {
   return (
     <>

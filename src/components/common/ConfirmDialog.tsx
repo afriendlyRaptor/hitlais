@@ -25,8 +25,8 @@ export function ConfirmDialog({
   id,
   title,
   description,
-  cancelLabel = 'Abbrechen',
-  confirmLabel = 'Einreichen',
+  cancelLabel = 'Cancel',
+  confirmLabel = 'Submit',
   onCancel,
   onConfirm,
 }: ConfirmDialogProps) {

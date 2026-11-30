@@ -43,14 +43,14 @@ export function NextTaskButton({ disabled = false, onConfirm }: Props) {
           zIndex: 1100,
         }}
       >
-        Weiter
+        Next
       </Button>
 
       <ConfirmDialog
         open={confirmOpen}
         id="submit-dialog"
-        title="Einreichen"
-        description="Sind Sie mit der Zusammenfassung zufrieden? Nach dem Einreichen können Sie keine Änderungen mehr vornehmen."
+        title="Submit"
+        description="Are you happy with your summary? You cannot make changes after submitting."
         onCancel={handleCancel}
         onConfirm={handleConfirm}
       />

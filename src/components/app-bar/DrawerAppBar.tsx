@@ -102,7 +102,7 @@ export function DrawerAppBar({ taskInfo }: Props) {
           {taskInfo && (
             <IconButton
               color="inherit"
-              aria-label="Aufgabe anzeigen"
+              aria-label="Show task"
               onClick={handleInfoToggle}
               sx={{ mr: 1, ml: { xs: 0, sm: -1.5 } }}
             >

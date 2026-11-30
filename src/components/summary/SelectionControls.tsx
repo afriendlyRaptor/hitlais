@@ -48,7 +48,7 @@ export function SelectionControls({
         variant="caption"
         sx={{ fontWeight: 600, color: 'text.secondary', pt: 0.5 }}
       >
-        {tokensUsed} / {tokenLimit} Tokens verwendet
+        {tokensUsed} / {tokenLimit} tokens used
       </Typography>
 
       <ButtonGroup
@@ -72,7 +72,7 @@ export function SelectionControls({
           onClick={onClear}
           disabled={!canClear}
         >
-          Auswahl aufheben
+          Clear selection
         </LoggedButton>
 
         <LoggedButton
@@ -80,7 +80,7 @@ export function SelectionControls({
           onClick={onSelectFirst}
           disabled={!canSelect}
         >
-          Erste auswählen
+          Select first
         </LoggedButton>
 
         <LoggedButton
@@ -88,7 +88,7 @@ export function SelectionControls({
           onClick={onSelectRandom}
           disabled={!canSelect}
         >
-          Zufällige auswählen
+          Select random
         </LoggedButton>
       </ButtonGroup>
     </Box>

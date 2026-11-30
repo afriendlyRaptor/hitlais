@@ -15,35 +15,32 @@ export const studyTasks: Record<string, StudyTaskConfig> = {
     title: 'Task A',
     description: '',
     instructions: `
-Sie dürfen in den nächsten ca. 20min eine neue Herangehensweise an das erstellen
-von Zusammenfassungen testen. Ihre Rückmeldungen und Ihre Erfahrungen sind für
-die Weiterentwicklung dieses Projektes äusserst wertvoll.
+You have about 20 minutes to try a new way of creating summaries. Your feedback
+and experience are very valuable for the further development of this project.
 
-Auf den folgenden Seiten werden Sie eine Aufgaben bewältigen und danach die 
-Effektivität und den Nutzen der Ihnen zur Verfügung gestellten Mittel bewerten.
+On the following pages you will complete a task and then rate how effective
+and useful the tools provided to you were.
 
-Während den Aufgaben wird Ihnen in der linken Hälfte ein Text präsentiert aus 
-welchem Sie mit Klicken Sätze auswählen können. 
+During the task, a text is shown on the left half of the screen. You can
+select sentences from it by clicking on them.
 {{image:select_notSelect.png}}
 
-Aus den ausgewählten Sätze wird danach automatisch eine Zusammenfassung generiert.
-Diese Zusammenfassung wird Ihnen auf der rechten Seite angezeigt.
+A summary is then generated automatically from the selected sentences.
+This summary is shown on the right side.
 
-Unterhalb der Zusammenfassung gibt es die Möglichkeit mit dem Verlauf zu einer
-früheren Version zurückzukehren.
+Below the summary, you can use the history to go back to an earlier version.
 {{image:history.png}}
 
-Am unteren Rand der Seite gibt es Knöpfe für die automatische Selektion der Sätze.
-Auch kann hier die Auswahl aufgehoben werden.
+At the bottom of the page there are buttons for selecting sentences
+automatically. You can also clear your selection here.
 {{image:selection_controlls.png}}
 
-Ihre Aufgabe besteht darin, die Qualität der generierten Zusammenfassung zu 
-verbessern, indem Sie gezielt wichtige Sätze aus dem Text auswählen. Sie können 
-Ihre Satzauswahl beliebig oft verändern. 
+Your task is to improve the quality of the generated summary by choosing
+important sentences from the text. You can change your sentence selection as
+often as you like.
 
-Versuchen Sie, innerhalb des Zeitlimits eine möglichst gute Zusammenfassung zu 
-erstellen. Sobald Sie mit dem Ergebnis zufrieden sind, können Sie Ihre 
-Zusammenfassung jederzeit einreichen.
+Try to create the best summary you can within the time limit. Once you are
+happy with the result, you can submit your summary at any time.
 `,
     showScore: false,
     timeLimitSeconds: 1200, // 20 min
@@ -54,19 +51,17 @@ Zusammenfassung jederzeit einreichen.
     description: ``,
 
     instructions: `
-In Ihrer nächsten Aufgabe wird Ihnen zusätzlich zur Zusammenfassung auch eine
-Punktzahl angezeigt welche die generierte Zusammenfassung bewertet.
-Die verschiedenen Versionen werden ausserdem in einem Graph dargestellt. Durch
-klicken auf einen Punkt im Graph kann direkt diese Version aufgerufen werden.
+In your next task, a score is shown in addition to the summary. The score rates
+the generated summary. The different versions are also shown in a graph. You
+can click a point in the graph to open that version.
 
 {{image:score.png}}
 
-Nutzen Sie diesen Score als zusätzliche Orientierung, um Ihre Satzauswahl und 
-damit die Zusammenfassung schrittweise zu verbessern.
+Use this score as extra guidance to improve your sentence selection, and with
+it the summary, step by step.
 
-Versuchen Sie, innerhalb des Zeitlimits eine möglichst gute Zusammenfassung 
-zu erstellen. Sobald Sie mit dem Ergebnis zufrieden sind, können Sie Ihre 
-Zusammenfassung jederzeit einreichen.
+Try to create the best summary you can within the time limit. Once you are
+happy with the result, you can submit your summary at any time.
     `,
 
     showScore: true,
@@ -77,15 +72,13 @@ Zusammenfassung jederzeit einreichen.
     title: 'Task C',
     description: ``,
     instructions: `
-Sie haben es fast geschafft! In Ihrer letzten Aufgabe wird ihnen eine 
-Reduzierte Zeit zur Verfügung stehen. 
+You are almost done! In your last task you will have less time.
 
-Verbessern Sie die angezeigte Zusammenfassung durch die gezielte Auswahl wichtiger
-Sätze aus dem Originaldokument. 
+Improve the summary shown by choosing important sentences from the original
+document.
 
-Versuchen Sie, innerhalb des Zeitlimits eine möglichst gute Zusammenfassung 
-zu erstellen. Sobald Sie mit dem Ergebnis zufrieden sind, können Sie Ihre 
-Zusammenfassung jederzeit einreichen.
+Try to create the best summary you can within the time limit. Once you are
+happy with the result, you can submit your summary at any time.
 `,
     showScore: false,
     timeLimitSeconds: 300, // 5 min

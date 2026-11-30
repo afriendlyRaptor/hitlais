@@ -31,12 +31,12 @@ export function OpenQuestion({
         value={value}
         error={error}
         onChange={(event) => onChange(id, event.target.value)}
-        placeholder={required ? 'Ihre Antwort' : 'Ihre Antwort (optional)'}
+        placeholder={required ? 'Your answer' : 'Your answer (optional)'}
       />
 
       {error && (
         <ValidationMessage>
-          Bitte beantworten Sie diese Frage.
+          Please answer this question.
         </ValidationMessage>
       )}
     </Box>

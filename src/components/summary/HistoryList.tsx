@@ -54,7 +54,7 @@ export function HistoryList({
       >
         {entries.length === 0 ? (
           <Typography color="text.secondary" sx={{ p: 2 }}>
-            Noch keine Versionen.
+            No versions yet.
           </Typography>
         ) : (
           <List disablePadding>
@@ -65,7 +65,7 @@ export function HistoryList({
                   onClick={() => onRestore(entry)}
                 >
                   <ListItemText
-                    primary={`Version ${index + 1}${showScore ? ` – ${Math.round(entry.score)} Punkte` : ''}`}
+                    primary={`Version ${index + 1}${showScore ? ` – ${Math.round(entry.score)} points` : ''}`}
                     secondary={new Date(entry.id).toLocaleTimeString('de-DE')}
                   />
                 </ListItemButton>

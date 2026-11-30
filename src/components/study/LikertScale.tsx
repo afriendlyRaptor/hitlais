@@ -96,7 +96,7 @@ export function LikertScale({
 
         {error && (
           <ValidationMessage>
-            Bitte beantworten Sie diese Frage.
+            Please answer this question.
           </ValidationMessage>
         )}
       </FormControl>

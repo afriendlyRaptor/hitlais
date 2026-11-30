@@ -1,75 +1,75 @@
 import type { Questionnaire } from '~/types';
 
 export const LIKERT_POINTS = 5;
-export const LIKERT_LOW_LABEL = 'Stimme überhaupt nicht zu';
-export const LIKERT_HIGH_LABEL = 'Stimme voll und ganz zu';
+export const LIKERT_LOW_LABEL = 'Strongly disagree';
+export const LIKERT_HIGH_LABEL = 'Strongly agree';
 
-const likertHint = `Bitte bewerten Sie die folgenden Aussagen von 1 (${LIKERT_LOW_LABEL.toLowerCase()}) bis ${LIKERT_POINTS} (${LIKERT_HIGH_LABEL.toLowerCase()}).`;
+const likertHint = `Please rate the following statements from 1 (${LIKERT_LOW_LABEL.toLowerCase()}) to ${LIKERT_POINTS} (${LIKERT_HIGH_LABEL.toLowerCase()}).`;
 
 const taskQuestionnaire: Questionnaire = {
-  title: 'Fragen zur Aufgabe',
+  title: 'Questions about the task',
   description: likertHint,
   items: [
     {
       id: 'startSummaryQuality',
       type: 'likert',
       question:
-        'Die zu Beginn angezeigte Zusammenfassung war bereits von guter Qualität.',
+        'The summary shown at the start was already of good quality.',
     },
     {
       id: 'controlledImprovement',
       type: 'likert',
       question:
-        'Durch die gezielte Auswahl wichtiger Sätze konnte ich die Qualität der Zusammenfassung verbessern.',
+        'By choosing important sentences, I was able to improve the quality of the summary.',
     },
     {
       id: 'easeOfSelection',
       type: 'likert',
       question:
-        'Es ﬁel mir leicht, relevante Sätze im Originaldokument zu identiﬁzieren.',
+        'It was easy for me to identify relevant sentences in the original document.',
     },
     {
       id: 'userReadsQuestion',
       type: 'likert',
-          question: 'Wählen Sie bei dieser Frage die Nummer 5',
+      question: 'For this question, please choose number 5',
     },
     {
       id: 'coherantGeneration',
       type: 'likert',
       question:
-        'Ich konnte gut nachvollziehen, wie sich meine Satzauswahl auf die generierte Zusammenfassung auswirkte.',
+        'I could clearly see how my sentence selection affected the generated summary.',
     },
 
     {
       id: 'feelingInControll',
       type: 'likert',
       question:
-        'Ich hatte das Gefühl, die generierte Zusammenfassung durch meine Satzauswahl gezielt beeinﬂussen zu können.',
+        'I felt I could deliberately influence the generated summary through my sentence selection.',
     },
 
     {
       id: 'betterWriteMyself',
       type: 'likert',
       question:
-        'Es wäre für mich einfacher gewesen, direkt selbst eine Zusammenfassung zu schreiben.',
+        'It would have been easier for me to write a summary myself.',
     },
     {
       id: 'summarySatisfaction',
       type: 'likert',
       question:
-        'Ich bin mit der Qualität meiner ﬁnalen Zusammenfassung zufrieden.',
+        'I am satisfied with the quality of my final summary.',
     },
     {
       id: 'troubles',
       type: 'text',
       question:
-        'Was hat Ihnen bei der Verbesserung der Zusammenfassung besonders viel Mühe bereitet?',
+        'What was especially difficult when improving the summary?',
       required: true,
     },
     {
       id: 'comments',
       type: 'text',
-      question: 'Weitere Anmerkungen zur Aufgabe',
+      question: 'Any other comments about the task',
     },
   ],
 };
@@ -82,43 +82,43 @@ const scoreTaskQuestionnaire: Questionnaire = {
       id: 'scoreHelped',
       type: 'likert',
       question:
-        ' Der angezeigte Score hat mir geholfen, die Qualität der generierten Zusammenfassungen einzuschätzen.',
+        'The score shown helped me judge the quality of the generated summaries.',
     },
     {
       id: 'scoreSpeed',
       type: 'likert',
       question:
-        'Mithilfe des Scores konnte ich schneller eine gute Zusammenfassung erstellen.',
+        'The score helped me create a good summary faster.',
     },
     {
       id: 'scoreInfluence',
       type: 'likert',
       question:
-        'Der Score hat meine Entscheidung beeinﬂusst, welche Sätze ich auswähle.',
+        'The score influenced which sentences I chose.',
     },
     {
       id: 'scoreCoherant',
       type: 'likert',
       question:
-        'Die Veränderungen des Scores nach einer Anpassung meiner Satzauswahl waren für mich nachvollziehbar.',
+        'The changes in the score after I adjusted my sentence selection made sense to me.',
     },
     {
       id: 'scoreMaximized',
       type: 'likert',
       question:
-        'Ich habe gezielt verschiedene Satzauswahlen ausprobiert, um einen möglichst hohen Score zu erreichen.',
+        'I deliberately tried different sentence selections to get the highest score possible.',
     },
     {
       id: 'scoreSensible',
       type: 'likert',
       question:
-        'Ich hatte den Eindruck, dass eine höhere Punktzahl tatsächlich einer besseren Zusammenfassung entsprach.',
+        'I had the impression that a higher score really meant a better summary.',
     },
     {
       id: 'scoreWanted',
       type: 'likert',
       question:
-        'Ich würde es bevorzugen, auch bei zukünftigen Zusammenfassungsaufgaben einen solchen Score angezeigt zu bekommen.',
+        'I would like to see a score like this in future summarization tasks too.',
     },
 
     ...taskQuestionnaire.items.slice(4),
@@ -126,58 +126,58 @@ const scoreTaskQuestionnaire: Questionnaire = {
 };
 
 const comparisonQuestionnaire: Questionnaire = {
-  title: 'Zusammenfassungen vergleichen',
+  title: 'Compare summaries',
   description:
-    'Lesen Sie beide Zusammenfassungen und wählen Sie anschließend die Zusammenfassung aus, die Sie für besser halten.',
+    'Read both summaries, then choose the one you think is better.',
   items: [
     {
       id: 'sureWhichIsBetter',
       type: 'likert',
       question:
-        'Ich konnte klar erkennen, welche der beiden Zusammenfassungen die bessere Qualität aufweist.',
+        'I could clearly tell which of the two summaries was of better quality.',
     },
     {
       id: 'oneWrittenByAi',
       type: 'likert',
       question:
-        'Ich vermute, dass mindestens eine der beiden Zusammenfassungen mithilfe einer KI erstellt wurde.',
+        'I suspect that at least one of the two summaries was created with the help of AI.',
     },
     {
       id: 'bothWrittenByAi',
       type: 'likert',
       question:
-        'Ich vermute, dass beide Zusammenfassungen mithilfe einer KI erstellt wurden.',
+        'I suspect that both summaries were created with the help of AI.',
     },
     {
       id: 'chooseMoreHuman',
       type: 'likert',
       question:
-        'Bei meiner Entscheidung habe ich besonders darauf geachtet, wie natürlich und menschlich die Zusammenfassungen formuliert sind.',
+        'In my decision, I paid special attention to how natural and human the summaries sound.',
     },
     {
       id: 'equalQuality',
       type: 'likert',
       question:
-        'Ich empﬁnde die beiden Zusammenfassungen hinsichtlich ihrer Qualität als weitgehend gleichwertig.',
+        'I find the two summaries to be of about equal quality.',
     },
     {
       id: 'bothBad',
       type: 'likert',
       question:
-        'Ich bin mit der Qualität keiner der beiden Zusammenfassungen zufrieden.',
+        'I am not satisfied with the quality of either summary.',
     },
     {
       id: 'reason',
       type: 'text',
       question:
-        'Was waren die wichtigsten Gründe dafür, dass Sie diese Zusammenfassung bevorzugt haben?',
+        'What were the main reasons you preferred this summary?',
       required: true,
     },
     {
       id: 'comments',
       type: 'text',
       question:
-        'Gibt es noch etwas, das Sie zu Ihrer Entscheidung oder zu den beiden Zusammenfassungen anmerken möchten?',
+        'Is there anything else you would like to say about your decision or the two summaries?',
     },
   ],
 };

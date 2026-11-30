@@ -118,7 +118,7 @@ export function StudyFlow({ userId }: Props) {
         isAdmin,
         unlock,
         lock,
-        steps: [...plan.steps.map(stepLabel), 'Abschluss'],
+        steps: [...plan.steps.map(stepLabel), 'Finish'],
         currentIndex: stepIndex,
         jumpTo: (index) => {
           logAction('admin_jump', { from: stepIndex, to: index });

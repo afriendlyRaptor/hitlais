@@ -98,7 +98,7 @@ export function TaskStep({ taskId, documentId, onFinish }: Props) {
         {/* Sentence selection */}
         <Box sx={{ minWidth: 0 }}>
           <Box sx={{ display: 'block', mb: 3, fontWeight: 700 }}>
-            Sätze können mit klicken Ausgewählt werden:
+            Click sentences to select them:
           </Box>
 
           <DocumentGate
@@ -165,9 +165,9 @@ export function TaskStep({ taskId, documentId, onFinish }: Props) {
       <ConfirmDialog
         open={timeUp}
         id="time-up-dialog"
-        title="Zeit abgelaufen"
-        description="Die Zeit für diese Aufgabe ist abgelaufen. Ihre aktuelle Zusammenfassung wird eingereicht."
-        confirmLabel="Weiter"
+        title="Time is up"
+        description="Time for this task is up. Your current summary will be submitted."
+        confirmLabel="Next"
         onConfirm={() => {
           logAction('time_up_dialog_confirm', { open: false });
           onFinish();

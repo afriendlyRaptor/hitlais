@@ -57,7 +57,7 @@ export function QuestionnaireStep({ questionnaireId, onFinish }: Props) {
 
       {form.submitAttempted && !form.isComplete && (
         <ValidationMessage>
-          Bitte beantworten Sie alle Fragen, bevor Sie fortfahren.
+          Please answer all questions before continuing.
         </ValidationMessage>
       )}
     </StepLayout>

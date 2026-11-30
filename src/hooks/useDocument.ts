@@ -16,7 +16,7 @@ export function useDocument() {
     } catch (err) {
       console.error('Failed to load document:', err);
       setError(err instanceof Error ? err : new Error(String(err)));
-      Alertify.error('Das Dokument konnte nicht geladen werden.');
+      Alertify.error('The document could not be loaded.');
     } finally {
       setIsLoading(false);
     }
