@@ -130,8 +130,7 @@ export function ComparisonForm({
 
       {form.submitAttempted && !form.isComplete && (
         <ValidationMessage mt={2}>
-          Please choose a summary and answer all questions before
-          continuing.
+          Please choose a summary and answer all questions before continuing.
         </ValidationMessage>
       )}
     </StepLayout>

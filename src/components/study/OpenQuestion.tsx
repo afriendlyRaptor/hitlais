@@ -35,9 +35,7 @@ export function OpenQuestion({
       />
 
       {error && (
-        <ValidationMessage>
-          Please answer this question.
-        </ValidationMessage>
+        <ValidationMessage>Please answer this question.</ValidationMessage>
       )}
     </Box>
   );

@@ -32,8 +32,6 @@ You can try your luck by choosing a random selection.
 {{image:selection_controlls.png}}
 After you have completed the challenge a short questionnaire will ask you about your experience.
 
-{{image:competition.png}}
-
 Good Luck!!!
 `,
     showScore: false,

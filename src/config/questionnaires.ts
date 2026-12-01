@@ -13,14 +13,7 @@ const taskQuestionnaire: Questionnaire = {
     {
       id: 'startSummaryQuality',
       type: 'likert',
-      question:
-        'The summary shown at the start was already of good quality.',
-    },
-    {
-      id: 'controlledImprovement',
-      type: 'likert',
-      question:
-        'By choosing important sentences, I was able to improve the quality of the summary.',
+      question: 'The summary shown at the start was already of good quality.',
     },
     {
       id: 'easeOfSelection',
@@ -29,47 +22,89 @@ const taskQuestionnaire: Questionnaire = {
         'It was easy for me to identify relevant sentences in the original document.',
     },
     {
+      id: 'unexpectedChanges',
+      type: 'likert',
+      question:
+        'When I selected or deselected a sentence, the summary changed in ways I did not expect.',
+    },
+    {
+      id: 'enoughTime',
+      type: 'likert',
+      question: 'I had enough time to complete the task.',
+    },
+    {
+      id: 'mentalDemand',
+      type: 'likert',
+      question: 'The task was mentally demanding.',
+    },
+    {
       id: 'userReadsQuestion',
       type: 'likert',
-      question: 'For this question, please choose number 5',
+      question: 'For this question, please choose number 5.',
     },
     {
-      id: 'coherantGeneration',
+      id: 'waitingDisruption',
       type: 'likert',
-      question:
-        'I could clearly see how my sentence selection affected the generated summary.',
+      question: 'Waiting for the summary to be generated disrupted my work.',
     },
-
     {
-      id: 'feelingInControll',
+      id: 'trust',
+      type: 'likert',
+      question: 'I trust the summaries this tool produces.',
+    },
+    {
+      id: 'unsupportedInformation',
       type: 'likert',
       question:
-        'I felt I could deliberately influence the generated summary through my sentence selection.',
+        'I noticed information in the summary that was not in the original document.',
     },
-
+    {
+      id: 'humanEfficiency',
+      type: 'likert',
+      question:
+        'Using this tool was faster than writing a summary from scratch would have been.',
+    },
     {
       id: 'betterWriteMyself',
       type: 'likert',
-      question:
-        'It would have been easier for me to write a summary myself.',
+      question: 'It would have been easier for me to write a summary myself.',
+    },
+    {
+      id: 'humanGeneration',
+      type: 'likert',
+      question: 'In general, humans write better summaries than this tool.',
+    },
+    {
+      id: 'ownership',
+      type: 'likert',
+      question: 'I feel the final summary is my own work.',
     },
     {
       id: 'summarySatisfaction',
       type: 'likert',
-      question:
-        'I am satisfied with the quality of my final summary.',
+      question: 'I am satisfied with the quality of my final summary.',
     },
     {
-      id: 'troubles',
+      id: 'futureUse',
+      type: 'likert',
+      question: 'I would use a tool like this for my own work.',
+    },
+    {
+      id: 'selectionStrategy',
       type: 'text',
-      question:
-        'What was especially difficult when improving the summary?',
+      question: 'How did you decide which sentences to select?',
+      required: true,
+    },
+    {
+      id: 'difficulties',
+      type: 'text',
+      question: 'What was especially difficult when improving the summary?',
       required: true,
     },
     {
       id: 'comments',
       type: 'text',
-      question: 'Any other comments about the task',
+      question: 'Do you have any other comments about the task?',
     },
   ],
 };
@@ -87,14 +122,12 @@ const scoreTaskQuestionnaire: Questionnaire = {
     {
       id: 'scoreSpeed',
       type: 'likert',
-      question:
-        'The score helped me create a good summary faster.',
+      question: 'The score helped me create a good summary faster.',
     },
     {
       id: 'scoreInfluence',
       type: 'likert',
-      question:
-        'The score influenced which sentences I chose.',
+      question: 'The score influenced which sentences I chose.',
     },
     {
       id: 'scoreCoherant',
@@ -127,8 +160,7 @@ const scoreTaskQuestionnaire: Questionnaire = {
 
 const comparisonQuestionnaire: Questionnaire = {
   title: 'Compare summaries',
-  description:
-    'Read both summaries, then choose the one you think is better.',
+  description: 'Read both summaries, then choose the one you think is better.',
   items: [
     {
       id: 'sureWhichIsBetter',
@@ -157,20 +189,17 @@ const comparisonQuestionnaire: Questionnaire = {
     {
       id: 'equalQuality',
       type: 'likert',
-      question:
-        'I find the two summaries to be of about equal quality.',
+      question: 'I find the two summaries to be of about equal quality.',
     },
     {
       id: 'bothBad',
       type: 'likert',
-      question:
-        'I am not satisfied with the quality of either summary.',
+      question: 'I am not satisfied with the quality of either summary.',
     },
     {
       id: 'reason',
       type: 'text',
-      question:
-        'What were the main reasons you preferred this summary?',
+      question: 'What were the main reasons you preferred this summary?',
       required: true,
     },
     {
