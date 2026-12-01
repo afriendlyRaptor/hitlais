@@ -169,16 +169,14 @@ const comparisonQuestionnaire: Questionnaire = {
         'I could clearly tell which of the two summaries was of better quality.',
     },
     {
-      id: 'oneWrittenByAi',
+      id: 'summaryAWrittenByAi',
       type: 'likert',
-      question:
-        'I suspect that at least one of the two summaries was created with the help of AI.',
+      question: 'I suspect that Summary A was created with the help of AI.',
     },
     {
-      id: 'bothWrittenByAi',
+      id: 'summaryBWrittenByAi',
       type: 'likert',
-      question:
-        'I suspect that both summaries were created with the help of AI.',
+      question: 'I suspect that Summary B was created with the help of AI.',
     },
     {
       id: 'chooseMoreHuman',
@@ -187,9 +185,33 @@ const comparisonQuestionnaire: Questionnaire = {
         'In my decision, I paid special attention to how natural and human the summaries sound.',
     },
     {
-      id: 'equalQuality',
+      id: 'chooseMoreComplete',
       type: 'likert',
-      question: 'I find the two summaries to be of about equal quality.',
+      question:
+        'In my decision, I paid special attention to whether a summary covered the main points of the document.',
+    },
+    {
+      id: 'chooseMoreReadable',
+      type: 'likert',
+      question:
+        'In my decision, I paid special attention to how easy a summary was to read.',
+    },
+    {
+      id: 'differentContent',
+      type: 'likert',
+      question: 'The two summaries covered quite different information.',
+    },
+    {
+      id: 'recognizedOwn',
+      type: 'likert',
+      question:
+        'I recognized one of the summaries as the one I created in the task.',
+    },
+    {
+      id: 'ownWorkInfluence',
+      type: 'likert',
+      question:
+        'The fact that I worked on one of the summaries influenced my choice.',
     },
     {
       id: 'bothBad',
@@ -199,8 +221,14 @@ const comparisonQuestionnaire: Questionnaire = {
     {
       id: 'reason',
       type: 'text',
-      question: 'What were the main reasons you preferred this summary?',
+      question: 'What were the main reasons for your choice?',
       required: true,
+    },
+    {
+      id: 'aiReason',
+      type: 'text',
+      question:
+        'What made you think that a summary was, or was not, created with the help of AI?',
     },
     {
       id: 'comments',
@@ -210,6 +238,8 @@ const comparisonQuestionnaire: Questionnaire = {
     },
   ],
 };
+
+
 
 export const questionnaires: Record<string, Questionnaire> = {
   taskQuestionnaire,
