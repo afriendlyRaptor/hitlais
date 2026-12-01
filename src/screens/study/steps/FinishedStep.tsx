@@ -156,28 +156,22 @@ export function FinishedStep({ lastTaskId }: Props) {
         You can now close this window."
         />
 
-        {score !== undefined && <ScoreCard score={score} />}
-      </Box>
+        {score !== undefined && (
+          <>
+            <ScoreCard score={score} />
 
-      {score !== undefined && (
-        /* Small print, pinned to the bottom left so it is easy to overlook */
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{
-            position: 'fixed',
-            left: 16,
-            bottom: 12,
-            maxWidth: 320,
-            textAlign: 'left',
-            opacity: 0.8,
-          }}
-        >
-          Note: ROUGE-L (0 to 100) automatically compares your last summary
-          with a reference summary. It is a rough measure of text overlap and
-          says nothing about your ability.
-        </Typography>
-      )}
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ display: 'block', mt: 4 }}
+            >
+              Note: ROUGE-L (0 to 100) automatically compares your last summary
+              with a reference summary. It is a rough measure of text overlap
+              and says nothing about your ability.
+            </Typography>
+          </>
+        )}
+      </Box>
     </StepLayout>
   );
 }
