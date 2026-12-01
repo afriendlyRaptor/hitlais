@@ -2,15 +2,11 @@ import { useEffect, useState } from 'react';
 import { Box, CircularProgress, Typography } from '@mui/material';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import { StepHeader, StepLayout } from '~/components/study';
+import { useTaskHistory } from '~/hooks';
 import { logAction } from '~/services';
 
 const CONFETTI_COLORS = ['#ffc107', '#ff7043', '#26c6da', '#ec407a', '#7e57c2'];
 const CONFETTI_COUNT = 24;
-
-/** Random score from 70.0 to 90.0. */
-function getRandomScore() {
-  return (700 + Math.floor(Math.random() * 201)) / 10;
-}
 
 /** Counts from 0 up to `target`, slowing down smoothly towards the end. */
 function useCountUp(target: number, durationMs = 2500) {
@@ -38,8 +34,8 @@ function useCountUp(target: number, durationMs = 2500) {
   return value;
 }
 
-export function FinishedStep() {
-  const [score] = useState(getRandomScore);
+/** Trophy, result text and an animated score ring (0-100) with confetti. */
+function ScoreCard({ score }: { score: number }) {
   const displayedScore = useCountUp(score);
 
   useEffect(() => {
@@ -47,122 +43,141 @@ export function FinishedStep() {
   }, [score]);
 
   return (
+    <Box
+      sx={{
+        position: 'relative',
+        overflow: 'hidden',
+        py: 2,
+        '@keyframes popIn': {
+          '0%': { opacity: 0, transform: 'scale(0.4)' },
+          '70%': { transform: 'scale(1.15)' },
+          '100%': { opacity: 1, transform: 'scale(1)' },
+        },
+        '@keyframes confettiFall': {
+          '0%': { opacity: 1, transform: 'translateY(0) rotate(0deg)' },
+          '100%': { opacity: 0, transform: 'translateY(460px) rotate(540deg)' },
+        },
+      }}
+    >
+      {Array.from({ length: CONFETTI_COUNT }, (_, i) => (
+        <Box
+          key={i}
+          sx={{
+            position: 'absolute',
+            top: -20,
+            left: `${(i * 37) % 100}%`,
+            width: 8,
+            height: 14,
+            borderRadius: '2px',
+            bgcolor: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+            pointerEvents: 'none',
+            animation: `confettiFall ${3 + (i % 5) * 0.6}s linear ${(i % 7) * 0.4}s infinite`,
+          }}
+        />
+      ))}
+
+      <Box sx={{ position: 'relative', zIndex: 1 }}>
+        <EmojiEventsIcon
+          sx={{
+            fontSize: 72,
+            color: 'warning.main',
+            animation: 'popIn 0.8s ease-out both',
+          }}
+        />
+
+        <Typography variant="h4" sx={{ fontWeight: 800 }}>
+          Well done!
+        </Typography>
+
+        <Typography variant="h6" color="text.secondary" sx={{ mt: 1 }}>
+          Your final summary scored {score.toFixed(1)} in ROUGE-L.
+        </Typography>
+
+        {/* Score ring. The CSS transition is off so the count-up animates smoothly. */}
+        <Box sx={{ position: 'relative', display: 'inline-flex', my: 4 }}>
+          <CircularProgress
+            variant="determinate"
+            value={100}
+            size={180}
+            thickness={4}
+            sx={{ color: 'divider' }}
+          />
+          <CircularProgress
+            variant="determinate"
+            value={displayedScore}
+            size={180}
+            thickness={4}
+            sx={{
+              position: 'absolute',
+              left: 0,
+              '& .MuiCircularProgress-circle': { transition: 'none' },
+            }}
+          />
+          <Box
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Typography variant="h3" sx={{ fontWeight: 800 }}>
+              {displayedScore.toFixed(1)}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              ROUGE-L
+            </Typography>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
+type Props = {
+  /** The last task of the study; its final summary provides the score. */
+  lastTaskId: string;
+};
+
+export function FinishedStep({ lastTaskId }: Props) {
+  // The submitted summary's ROUGE-L score (already scaled to 0-100).
+  const { active } = useTaskHistory(lastTaskId);
+  const score = active?.score;
+
+  return (
     <StepLayout>
-      <Box
-        sx={{
-          textAlign: 'center',
-          '@keyframes popIn': {
-            '0%': { opacity: 0, transform: 'scale(0.4)' },
-            '70%': { transform: 'scale(1.15)' },
-            '100%': { opacity: 1, transform: 'scale(1)' },
-          },
-          '@keyframes confettiFall': {
-            '0%': { opacity: 1, transform: 'translateY(0) rotate(0deg)' },
-            '100%': { opacity: 0, transform: 'translateY(460px) rotate(540deg)' },
-          },
-        }}
-      >
+      <Box sx={{ textAlign: 'center' }}>
         <StepHeader
           title="Thank you!"
           description="You have successfully completed the study! 
         Thank you for your effort.
-        You may now close this window."
+        You can now close this window."
         />
 
-        {/* Transparent area that clips the falling confetti */}
-        <Box sx={{ position: 'relative', overflow: 'hidden', py: 2 }}>
-          {Array.from({ length: CONFETTI_COUNT }, (_, i) => (
-            <Box
-              key={i}
-              sx={{
-                position: 'absolute',
-                top: -20,
-                left: `${(i * 37) % 100}%`,
-                width: 8,
-                height: 14,
-                borderRadius: '2px',
-                bgcolor: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-                pointerEvents: 'none',
-                animation: `confettiFall ${3 + (i % 5) * 0.6}s linear ${(i % 7) * 0.4}s infinite`,
-              }}
-            />
-          ))}
-
-          <Box sx={{ position: 'relative', zIndex: 1 }}>
-            <EmojiEventsIcon
-              sx={{
-                fontSize: 72,
-                color: 'warning.main',
-                animation: 'popIn 0.8s ease-out both',
-              }}
-            />
-
-            <Typography variant="h4" sx={{ fontWeight: 800 }}>
-              Congratulations!
-            </Typography>
-
-            <Typography variant="h6" color="text.secondary" sx={{ mt: 1 }}>
-              You have reached a score of {score.toFixed(1)} out of 100!
-            </Typography>
-
-            {/* Score ring. The CSS transition is off so the count-up animates smoothly. */}
-            <Box sx={{ position: 'relative', display: 'inline-flex', my: 4 }}>
-              <CircularProgress
-                variant="determinate"
-                value={100}
-                size={180}
-                thickness={4}
-                sx={{ color: 'divider' }}
-              />
-              <CircularProgress
-                variant="determinate"
-                value={displayedScore}
-                size={180}
-                thickness={4}
-                sx={{
-                  position: 'absolute',
-                  left: 0,
-                  '& .MuiCircularProgress-circle': { transition: 'none' },
-                }}
-              />
-              <Box
-                sx={{
-                  position: 'absolute',
-                  inset: 0,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Typography variant="h3" sx={{ fontWeight: 800 }}>
-                  {displayedScore.toFixed(1)}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  out of 100
-                </Typography>
-              </Box>
-            </Box>
-          </Box>
-        </Box>
+        {score !== undefined && <ScoreCard score={score} />}
       </Box>
 
-      {/* Small print, pinned to the bottom left so it is easy to overlook */}
-      <Typography
-        variant="caption"
-        color="text.secondary"
-        sx={{
-          position: 'fixed',
-          left: 16,
-          bottom: 12,
-          maxWidth: 320,
-          textAlign: 'left',
-          opacity: 0.8,
-        }}
-      >
-        Note: This score is randomly generated for fun. It is not based on your
-        answers or your performance and has no scientific meaning.
-      </Typography>
+      {score !== undefined && (
+        /* Small print, pinned to the bottom left so it is easy to overlook */
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{
+            position: 'fixed',
+            left: 16,
+            bottom: 12,
+            maxWidth: 320,
+            textAlign: 'left',
+            opacity: 0.8,
+          }}
+        >
+          Note: ROUGE-L (0 to 100) automatically compares your last summary
+          with a reference summary. It is a rough measure of text overlap and
+          says nothing about your ability.
+        </Typography>
+      )}
     </StepLayout>
   );
 }

@@ -22,6 +22,8 @@ type Props = {
 /** Walks the participant through the study plan, one step at a time. */
 export function StudyFlow({ userId }: Props) {
   const plan = useMemo(() => buildStudyPlan(userId), [userId]);
+  const taskSteps = plan.steps.filter(({ kind }) => kind === 'task');
+  const lastTaskId = taskSteps[taskSteps.length - 1].taskId;
   const {
     index: stepIndex,
     advance,
@@ -67,7 +69,7 @@ export function StudyFlow({ userId }: Props) {
 
   const renderStep = () => {
     if (!step) {
-      return <FinishedStep />;
+      return <FinishedStep lastTaskId={lastTaskId} />;
     }
 
     const documentId = plan.documentIds[step.taskId];
