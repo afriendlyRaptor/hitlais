@@ -63,6 +63,13 @@ export function StudyFlow({ userId }: Props) {
         steps: plan.steps.map(stepId),
         document_ids: plan.documentIds,
       });
+      logAction('device_info', {
+        user_agent: navigator.userAgent,
+        screen_width: window.screen.width,
+        screen_height: window.screen.height,
+        viewport_width: window.innerWidth,
+        touch: navigator.maxTouchPoints > 0,
+      });
     }
     logAction('step_entered', { index: stepIndex });
   }, [stepIndex, plan]);

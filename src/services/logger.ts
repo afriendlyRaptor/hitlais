@@ -14,8 +14,14 @@ function redirectToLogin() {
   }
 }
 
+/** True on small screens, where the app shows its mobile layout (MUI `md` breakpoint). */
+function isMobileLayout() {
+  return window.matchMedia('(max-width: 899.95px)').matches;
+}
+
 /**
- * Every log entry contains the persisted user ID and the current study step.
+ * Every log entry contains the persisted user ID, the current study step and
+ * whether the mobile layout was shown.
  * If there is no user ID, the user is redirected to the login page
  * and the log is not sent.
  */
@@ -34,6 +40,7 @@ export function logAction(type: string, payload?: LogPayload) {
     taskId: taskId ?? 'None',
     documentId,
     step,
+    mobile: isMobileLayout(),
     type,
     timestamp: Date.now(),
     payload,
