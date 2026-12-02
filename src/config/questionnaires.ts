@@ -239,8 +239,6 @@ const comparisonQuestionnaire: Questionnaire = {
   ],
 };
 
-
-
 export const questionnaires: Record<string, Questionnaire> = {
   taskQuestionnaire,
   scoreTaskQuestionnaire,

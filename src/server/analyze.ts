@@ -76,6 +76,7 @@ export async function analyzeText(
 
   // Wait for job
   while (true) {
+    // eslint-disable-next-line no-await-in-loop
     const { status } = await callApi<{ status: string }>(
       `/status/${encodeURIComponent(job_id)}`,
       signal
@@ -89,7 +90,10 @@ export async function analyzeText(
       throw new Error(`Job failed: ${status}`);
     }
 
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    // eslint-disable-next-line no-await-in-loop
+    await new Promise((resolve) => {
+      setTimeout(resolve, 1000);
+    });
   }
 
   const score = await callApi<Omit<AnalyzeResult, 'response_time_seconds'>>(

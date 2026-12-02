@@ -12,12 +12,7 @@ import {
 } from '~/components/summary';
 import { ConfirmDialog } from '~/components/common';
 import { DocumentGate } from '~/components/study';
-import {
-  getStudyTask,
-  STUDY_BLOCKS,
-  TOKEN_LIMIT,
-  type StudyTaskConfig,
-} from '~/config';
+import { getStudyTask, TOKEN_LIMIT } from '~/config';
 import { useTaskSession } from '~/hooks';
 import { GenerateSummaryButton } from './GenerateSummaryButton';
 import { useEffect, useRef, useState } from 'react';
@@ -39,10 +34,6 @@ export function TaskStep({ taskId, documentId, onFinish }: Props) {
   const [timeUp, setTimeUp] = useState(false);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
-
-  const tasks: Record<string, StudyTaskConfig> = Object.fromEntries(
-    STUDY_BLOCKS.map(({ taskId }) => [taskId, getStudyTask(taskId)])
-  );
 
   const generatedFor = useRef(selection.selected);
 
@@ -75,6 +66,8 @@ export function TaskStep({ taskId, documentId, onFinish }: Props) {
     }
     const timer = setTimeout(generate, 1000);
     return () => clearTimeout(timer);
+    // `generate` is recreated every render; only these two values should restart the timer
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selection.selected, session.isAnalyzing]);
 
   return (

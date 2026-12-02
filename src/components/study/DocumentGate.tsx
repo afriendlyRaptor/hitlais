@@ -9,6 +9,13 @@ type Props = {
   children: ReactNode;
 };
 
+const centeredSx = {
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  minHeight: 300,
+} as const;
+
 /** Shows a spinner while loading and an error with retry if loading failed. */
 export function DocumentGate({ isLoading, error, onRetry, children }: Props) {
   if (isLoading) {
@@ -22,7 +29,9 @@ export function DocumentGate({ isLoading, error, onRetry, children }: Props) {
   if (error) {
     return (
       <Box sx={{ ...centeredSx, flexDirection: 'column', gap: 2 }}>
-        <Typography color="error">The document could not be loaded.</Typography>
+        <Typography color="error">
+          The document could not be loaded.
+        </Typography>
         <LoggedButton
           logId="document_retry"
           variant="outlined"
@@ -36,10 +45,3 @@ export function DocumentGate({ isLoading, error, onRetry, children }: Props) {
 
   return <>{children}</>;
 }
-
-const centeredSx = {
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-  minHeight: 300,
-} as const;
