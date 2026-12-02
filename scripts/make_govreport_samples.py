@@ -12,10 +12,10 @@ the same JSON format as the DODIS example file (e.g. 61409.json):
 How it works
 ------------
 1. Go through every *.json file in  <input-dir>/crs  and  <input-dir>/gao.
-2. Build the plain text ("transcript") of each report and ESTIMATE its token
-   count from the number of characters (chars / 4). No real tokenizer is used
-   here, so this step is fast.
-3. Keep all reports whose estimate is within  target-tokens +- tolerance.
+2. Build the plain text ("transcript") of each report and count its real
+   tokens with the chosen tokenizer (one call per report, so this takes a
+   while for a large dataset).
+3. Keep all reports whose token count is within  target-tokens +- tolerance.
 4. Randomly pick  --num-docs  of them, split evenly between the sub folders
    (e.g. 10 from crs and 10 from gao). If a folder has too few candidates,
    all of its candidates are taken and a warning is printed.
@@ -24,6 +24,8 @@ How it works
    "U.S." or "P.L. 111-148") and count the real tokens of every sentence.
 6. Write one  <id>.json  per document into --output-dir (file name = id,
    e.g. 94-953.json or AIMD-95-182.json).
+7. Print all ids in the format of validIds in documents.ts:
+   validIds: ['R40798', 'R41659', ...],
 
 Requirements
 ------------
@@ -31,7 +33,7 @@ Requirements
 
 Examples
 --------
-    # defaults: 20 docs, 1500 +- 200 tokens, token counting via the API
+    # defaults: 20 docs, 1500 +- 200 tokens, all token counting via the API
     python make_govreport_samples.py --input-dir gov_report --output-dir out_samples
 
     # 10 docs, reproducible, count tokens locally with tiktoken
@@ -50,7 +52,6 @@ Parameters
     --num-docs         how many documents to sample     (default: 20)
     --target-tokens    wanted document length           (default: 1500)
     --tolerance        allowed +- deviation             (default: 200)
-    --chars-per-token  used for the estimate            (default: 4.0)
     --tokenizer        "api" (like countToken.py) or "tiktoken"  (default: api)
     --api-url          URL of the token-count API       (default: URL from countToken.py)
     --language         pysbd language code, e.g. en, de, fr (default: en)
@@ -115,10 +116,10 @@ def build_transcript(data):
 
 
 # ----------------------------------------------------------------------------
-# 2. Find candidate documents (token count only estimated)
+# 2. Find candidate documents (real token count of every report)
 # ----------------------------------------------------------------------------
 
-def find_candidates(input_dir, subfolders, min_tokens, max_tokens, chars_per_token):
+def find_candidates(input_dir, subfolders, min_tokens, max_tokens, count_tokens):
     """Return {subfolder: [(path, data, transcript), ...]} of documents in range."""
     candidates = {}
     for subfolder in subfolders:
@@ -126,15 +127,17 @@ def find_candidates(input_dir, subfolders, min_tokens, max_tokens, chars_per_tok
         print(f"Scanning {len(files)} files in {input_dir / subfolder} ...")
         candidates[subfolder] = []
         empty = 0  # files where no text was found (maybe an unknown structure)
-        for path in files:
+        for number, path in enumerate(files, 1):
             with open(path, encoding="utf-8") as f:
                 data = json.load(f)
             transcript = build_transcript(data)
             if not transcript:
                 empty += 1
-            estimated_tokens = len(transcript) / chars_per_token
-            if min_tokens <= estimated_tokens <= max_tokens:
+                continue
+            if min_tokens <= count_tokens(transcript) <= max_tokens:
                 candidates[subfolder].append((path, data, transcript))
+            if number % 500 == 0:
+                print(f"  {number} / {len(files)} counted")
         print(f"  {len(candidates[subfolder])} in range, {empty} without any text")
     return candidates
 
@@ -195,20 +198,20 @@ def main():
     parser.add_argument("--num-docs", type=int, default=20)
     parser.add_argument("--target-tokens", type=int, default=1500)
     parser.add_argument("--tolerance", type=int, default=200)
-    parser.add_argument("--chars-per-token", type=float, default=4.0)
     parser.add_argument("--tokenizer", choices=["api", "tiktoken"], default="api")
     parser.add_argument("--api-url", default=DEFAULT_API_URL)
     parser.add_argument("--language", default="en")
     parser.add_argument("--seed", type=int, default=None)
     args = parser.parse_args()
 
-    # step 1 + 2: find documents with roughly the wanted length
+    min_tokens = args.target_tokens - args.tolerance
+    max_tokens = args.target_tokens + args.tolerance
+
+    count_tokens = make_token_counter(args.tokenizer, args.api_url)
+
+    # step 1 + 2: find documents with the wanted length (real token count)
     candidates = find_candidates(
-        args.input_dir,
-        args.subfolders,
-        args.target_tokens - args.tolerance,
-        args.target_tokens + args.tolerance,
-        args.chars_per_token,
+        args.input_dir, args.subfolders, min_tokens, max_tokens, count_tokens
     )
 
     # step 3: random selection, the same number from every sub folder
@@ -225,12 +228,13 @@ def main():
             print(f"WARNING: only {len(available)} candidates in {subfolder}, wanted {quota}.")
         selected += random.sample(available, min(quota, len(available)))
 
-    # step 4: sentenize + count tokens, write one file per document
-    count_tokens = make_token_counter(args.tokenizer, args.api_url)
+    # step 4: sentenize + count tokens per sentence, write one file per document
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    doc_ids = []
 
     for path, data, transcript in selected:
         doc_id = data.get("id") or path.stem
+        doc_ids.append(doc_id)
         sentences = split_into_sentences(transcript, args.language, count_tokens)
 
         result = {
@@ -251,6 +255,7 @@ def main():
         print(f"{output_path.name}: {len(sentences)} sentences, {total} tokens")
 
     print("Done.")
+    print("validIds: [" + ", ".join(f"'{doc_id}'" for doc_id in doc_ids) + "],")
 
 
 if __name__ == "__main__":
