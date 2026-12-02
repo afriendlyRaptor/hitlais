@@ -25,8 +25,7 @@ const DATASETS: Record<string, DatasetConfig> = {
   gov_report: {
     model: 'gov_report',
     folder: 'gov_documents',
-    /*    validIds: ['RL32732', 'R40215', 'RS22613', 'R44079', 'RS21435', 'RS22754', 'RS22923', '98-758', 'RS22867'],*/
-    validIds: ['RL32732', 'RS22613', 'R44079', 'RS21435', 'RS22923', '98-758'],
+    validIds: ['R44413', 'R46269', 'R46292', 'R45846', 'R46214'],
     fixedIds: { taskB: 'R41799', taskC: '98-756' },
   },
 };

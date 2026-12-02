@@ -11,7 +11,10 @@ the same JSON format as the DODIS example file (e.g. 61409.json):
 
 How it works
 ------------
-1. Go through every *.json file in  <input-dir>/crs  and  <input-dir>/gao.
+1. Go through the *.json files in  <input-dir>/crs  and  <input-dir>/gao  whose id
+   (file name without .json) is listed in the split id list
+   <input-dir>/split_ids/<subfolder>_<split>.ids  (e.g. crs_test.ids, one id per
+   line). All other files are invalid: they are never read or sent to the API.
 2. Build the plain text ("transcript") of each report and count its real
    tokens with the chosen tokenizer (one call per report, so this takes a
    while for a large dataset).
@@ -49,6 +52,8 @@ Parameters
     --input-dir        folder that contains the sub folders crs and gao
     --output-dir       folder for the result files (created if missing)
     --subfolders       sub folders to search            (default: crs gao)
+    --split            split id list to use, <subfolder>_<split>.ids  (default: test)
+    --split-ids-dir    folder with the id lists         (default: <input-dir>/split_ids)
     --num-docs         how many documents to sample     (default: 20)
     --target-tokens    wanted document length           (default: 1500)
     --tolerance        allowed +- deviation             (default: 200)
@@ -119,12 +124,29 @@ def build_transcript(data):
 # 2. Find candidate documents (real token count of every report)
 # ----------------------------------------------------------------------------
 
-def find_candidates(input_dir, subfolders, min_tokens, max_tokens, count_tokens):
-    """Return {subfolder: [(path, data, transcript), ...]} of documents in range."""
+def load_split_ids(split_ids_dir, subfolder, split):
+    """Return the set of ids in <split_ids_dir>/<subfolder>_<split>.ids (one id per line)."""
+    path = split_ids_dir / f"{subfolder}_{split}.ids"
+    if not path.exists():
+        raise SystemExit(f"Split id list not found: {path}")
+    with open(path, encoding="utf-8") as f:
+        return {line.strip() for line in f if line.strip()}
+
+
+def find_candidates(input_dir, subfolders, valid_ids, min_tokens, max_tokens, count_tokens):
+    """Return {subfolder: [(path, data, transcript), ...]} of documents in range.
+
+    Only files whose id is in valid_ids[subfolder] are looked at.
+    """
     candidates = {}
     for subfolder in subfolders:
-        files = sorted((input_dir / subfolder).rglob("*.json"))
-        print(f"Scanning {len(files)} files in {input_dir / subfolder} ...")
+        all_files = sorted((input_dir / subfolder).rglob("*.json"))
+        files = [path for path in all_files if path.stem in valid_ids[subfolder]]
+        missing = len(valid_ids[subfolder]) - len(files)
+        print(f"Scanning {len(files)} of {len(all_files)} files in {input_dir / subfolder} "
+              f"(only ids from the split list)")
+        if missing:
+            print(f"  WARNING: {missing} ids of the split list have no file")
         candidates[subfolder] = []
         empty = 0  # files where no text was found (maybe an unknown structure)
         for number, path in enumerate(files, 1):
@@ -195,6 +217,8 @@ def main():
     parser.add_argument("--input-dir", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--subfolders", nargs="+", default=["crs", "gao"])
+    parser.add_argument("--split", default="test")
+    parser.add_argument("--split-ids-dir", type=Path, default=None)
     parser.add_argument("--num-docs", type=int, default=20)
     parser.add_argument("--target-tokens", type=int, default=1500)
     parser.add_argument("--tolerance", type=int, default=200)
@@ -209,9 +233,16 @@ def main():
 
     count_tokens = make_token_counter(args.tokenizer, args.api_url)
 
+    # only ids from the split id lists are valid
+    split_ids_dir = args.split_ids_dir or args.input_dir / "split_ids"
+    valid_ids = {
+        subfolder: load_split_ids(split_ids_dir, subfolder, args.split)
+        for subfolder in args.subfolders
+    }
+
     # step 1 + 2: find documents with the wanted length (real token count)
     candidates = find_candidates(
-        args.input_dir, args.subfolders, min_tokens, max_tokens, count_tokens
+        args.input_dir, args.subfolders, valid_ids, min_tokens, max_tokens, count_tokens
     )
 
     # step 3: random selection, the same number from every sub folder
