@@ -3,45 +3,47 @@ import { Box, Tooltip } from '@mui/material';
 import { STUDY_BLOCKS, COMPARISONS, studyTasks } from '~/config';
 
 type Progress = {
-  /** Task id (also on its instruction screen), or `comparison:${taskId}`. */
+  /** Id of the current step, e.g. `task:taskA`, or `finished` after the last step. */
   currentStep?: string;
-  /** True while the questionnaire that follows `currentStep` is shown. */
-  inQuestionnaire?: boolean;
 };
 
 /** Provided by StudyFlow, read by the app bar on every step. */
 export const StudyProgressContext = createContext<Progress>({});
 
+const INSTRUCTIONS_TIME_SECONDS = 60;
 const QUESTIONNAIRE_TIME_SECONDS = 120;
 
 export function StudyProgress() {
-  const { currentStep, inQuestionnaire = false } =
-    useContext(StudyProgressContext);
+  const { currentStep } = useContext(StudyProgressContext);
 
-  const steps = STUDY_BLOCKS.flatMap((block) => [
-    {
-      id: block.taskId,
-      label: `Task ${block.taskId}`,
-      duration: studyTasks[block.taskId]?.timeLimitSeconds ?? 300,
-    },
-    {
-      id: block.questionnaireId,
-      label: 'Questionnaire',
-      duration: QUESTIONNAIRE_TIME_SECONDS,
-    },
-  ]);
-
-  COMPARISONS.forEach((comparison) =>
-    steps.push({
+  // `duration` sets the length of the line after a point (the finish point has none).
+  const steps = [
+    ...STUDY_BLOCKS.flatMap((block) => [
+      {
+        id: `instructions:${block.taskId}`,
+        label: 'Instructions',
+        duration: INSTRUCTIONS_TIME_SECONDS,
+      },
+      {
+        id: `task:${block.taskId}`,
+        label: `Task ${block.taskId}`,
+        duration: studyTasks[block.taskId]?.timeLimitSeconds ?? 300,
+      },
+      {
+        id: `questionnaire:${block.taskId}`,
+        label: 'Questionnaire',
+        duration: QUESTIONNAIRE_TIME_SECONDS,
+      },
+    ]),
+    ...COMPARISONS.map((comparison) => ({
       id: `comparison:${comparison.taskId}`,
       label: 'Final comparison',
       duration: QUESTIONNAIRE_TIME_SECONDS,
-    })
-  );
+    })),
+    { id: 'finished', label: 'Finished', duration: 0 },
+  ];
 
-  const stepIndex = steps.findIndex((step) => step.id === currentStep);
-  const currentIndex =
-    stepIndex >= 0 && inQuestionnaire ? stepIndex + 1 : stepIndex;
+  const currentIndex = steps.findIndex((step) => step.id === currentStep);
 
   return (
     <Box
