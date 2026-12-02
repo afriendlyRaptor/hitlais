@@ -75,6 +75,7 @@ export function TaskStep({ taskId, documentId, onFinish }: Props) {
       <DrawerAppBar taskInfo={{ description, instructions }} />{' '}
       {timeLimitSeconds != null && (
         <TaskTimer
+          taskId={taskId}
           seconds={timeLimitSeconds}
           onExpire={() => setTimeUp(true)}
         />

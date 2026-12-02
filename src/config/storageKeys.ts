@@ -4,6 +4,7 @@ export const storageKeys = {
   progress: 'study-progress',
   admin: 'study-admin',
   selection: (taskId: string) => `sentence-selection-${taskId}`,
+  timerStart: (taskId: string) => `task-timer-start-${taskId}`,
   history: (taskId: string) => `summary-history-${taskId}`,
   activeEntry: (taskId: string) => `summary-active-entry-${taskId}`,
 } as const;

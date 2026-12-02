@@ -3,6 +3,7 @@ import { useTaskCountdown } from '~/hooks';
 import { formatClock } from '~/lib/time';
 
 type TaskTimerProps = {
+  taskId: string;
   seconds: number;
   onExpire: () => void;
 };
@@ -10,8 +11,8 @@ type TaskTimerProps = {
 const LOW_TIME_THRESHOLD_SECONDS = 30;
 
 /** Floating countdown pill; turns red when little time is left. */
-export function TaskTimer({ seconds, onExpire }: TaskTimerProps) {
-  const remaining = useTaskCountdown({ seconds, onExpire });
+export function TaskTimer({ taskId, seconds, onExpire }: TaskTimerProps) {
+  const remaining = useTaskCountdown({ taskId, seconds, onExpire });
   const isLow = remaining <= LOW_TIME_THRESHOLD_SECONDS;
 
   return (
