@@ -158,10 +158,12 @@ export function TaskStep({ taskId, documentId, onFinish }: Props) {
           </>
         )}
       </Box>
-      <GenerateSummaryButton
-        isAnalyzing={session.isAnalyzing}
-        onClick={generate}
-      />{' '}
+      {!isMobile && (
+        <GenerateSummaryButton
+          isAnalyzing={session.isAnalyzing}
+          onClick={generate}
+        />
+      )}{' '}
       <NextTaskButton
         disabled={!session.summary.trim() || session.isAnalyzing}
         onConfirm={onFinish}
