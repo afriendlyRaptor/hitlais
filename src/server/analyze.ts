@@ -1,9 +1,8 @@
 'use server';
 
-import { DATASET } from '~/config';
-
 const TIMEOUT_MS = 15_000;
 const MAX_TEXT_LENGTH = 20_000;
+const SUMMARY_MAX_LENGTH = 500;
 
 export interface AnalyzeResult {
   job_id: string;
@@ -67,7 +66,7 @@ export async function analyzeText(
   // Create job
   const { job_id } = await callApi<{ job_id: string }>('/submit', signal, {
     text,
-    model: DATASET.model,
+    max_length: SUMMARY_MAX_LENGTH,
   });
 
   if (typeof job_id !== 'string' || job_id === '') {
