@@ -21,6 +21,10 @@ New in this script:
       question ids are replaced by the full question text
     * the A/B "created with AI" ratings are mapped to the generated / reference summary
     * attention check, device (mobile / desktop) and completion status per participant
+    * retries ("Try again" on the finish page): every log entry has a `run` number
+      (0 = first attempt, logs without it count as run 0). Sections 1-7 only use the
+      first attempt, so all participants stay comparable (the questionnaires are only
+      answered once). Section 8 shows how the scores change with every retry.
 
 Usage
 -----
@@ -112,6 +116,10 @@ def get_task(user, task_id):
 
 def document_of(user, task_id) -> str:
     td = get_task(user, task_id)
+    return str(td.document_id) if td and td.document_id is not None else "unknown"
+
+
+def document_of_task(td) -> str:
     return str(td.document_id) if td and td.document_id is not None else "unknown"
 
 
@@ -351,17 +359,17 @@ def plot_document_questionnaire(answers, items, doc_of_user, questions, paths) -
 # --------------------------------------------------------------------------- #
 # Report sections
 # --------------------------------------------------------------------------- #
-def section_participants(users, task_id, devices) -> str:
+def section_participants(users, task_id, devices, attempts_of) -> str:
     rows = []
     for u in users:
         answers = (get_task(u, task_id).answers if get_task(u, task_id) else {})
         passed = [answers.get(k) == want for k, want in ATTENTION_CHECKS.items() if k in answers]
-        rows.append([u.user, document_of(u, task_id), devices[u.user],
+        rows.append([u.user, len(attempts_of[u.user]), document_of(u, task_id), devices[u.user],
                      "yes" if u.comparisons.get(task_id) and u.comparisons[task_id].data else "no",
                      "–" if not passed else ("passed" if all(passed) else "failed"),
                      utc(u.first_ts), fmt_dur(((u.last_ts or 0) - (u.first_ts or 0)) / 1000)])
     return "## 1. Participants\n\n" + md_table(
-        ["User", "Document", "Device", "Finished", "Attention check", "Start (UTC)", "Total duration"],
+        ["User", "Runs", "Document", "Device", "Finished", "Attention check", "Start (UTC)", "Total duration"],
         rows, name="participants", caption="Participants.")
 
 
@@ -520,6 +528,55 @@ def section_devices(users, task_id, devices) -> str:
         rows, name="devices", caption="Results by device (mobile layout = screen narrower than 900px).")
 
 
+def section_retries(users, task_id, attempts_of) -> str:
+    """How the final score changes when participants press "Try again"."""
+    out = ["## 8. Retries (\"Try again\")\n"]
+    retried = [u for u in users if len(attempts_of[u.user]) > 1]
+    retries = sum(len(attempts_of[u.user]) - 1 for u in users)
+    out.append(f"{len(retried)} of {len(users)} participants retried, {retries} retries in total. "
+               "Each retry draws a random document again (it can be the same one) and only repeats the task.\n")
+    if not retried:
+        return "\n".join(out)
+
+    rows, gains = [], []
+    for u in retried:
+        tasks = [get_task(a, task_id) for a in attempts_of[u.user]]
+        finals = [final_score(t, "rougeL") for t in tasks]
+        gain = finals[-1] - finals[0] if finals[0] is not None and finals[-1] is not None else None
+        if gain is not None:
+            gains.append(gain)
+        rows.append([u.user, len(tasks),
+                     " → ".join(document_of(a, task_id) for a in attempts_of[u.user]),
+                     " → ".join(fmt_num(f) for f in finals),
+                     f"{gain:+.3f}" if gain is not None else "–",
+                     " → ".join(fmt_dur(t.work_seconds if t else None) for t in tasks)])
+    out.append(md_table(["User", "Runs", "Documents", "Final ROUGE-L per run", "Δ last − first", "Working time per run"],
+                        rows, name="retries", caption="Final ROUGE-L of every run of participants who retried.",
+                        text_col=True))
+    if gains:
+        out.append(f"Mean change from the first to the last run: {mean(gains):+.3f} ROUGE-L "
+                   f"({sum(1 for g in gains if g > 0)} of {len(gains)} improved).\n")
+    out.append(retry_learning_table(retried, task_id, attempts_of))
+    return "\n".join(out)
+
+
+def retry_learning_table(retried, task_id, attempts_of) -> str:
+    """Change in final ROUGE-L from one run to the next: same document (learning) vs. new document."""
+    changes: Dict[str, List[float]] = {"same document": [], "different document": []}
+    for u in retried:
+        tasks = [get_task(a, task_id) for a in attempts_of[u.user]]
+        for before, after in zip(tasks, tasks[1:]):
+            old, new = final_score(before, "rougeL"), final_score(after, "rougeL")
+            if old is None or new is None:
+                continue
+            same = document_of_task(before) == document_of_task(after)
+            changes["same document" if same else "different document"].append(new - old)
+    rows = [[kind, len(values), f"{mean(values):+.3f}" if values else "–"] for kind, values in changes.items()]
+    return "Change in final ROUGE-L from one run to the next:\n\n" + md_table(
+        ["Next run uses", "Run pairs", "Mean change"], rows, name="retry_learning",
+        caption="Change of the final ROUGE-L between consecutive runs, depending on whether the document repeats.")
+
+
 # --------------------------------------------------------------------------- #
 def make_plots(users, task_id, plots_dir, latex_dir, out_path, answers, doc_of_user) -> Dict[str, str]:
     import matplotlib
@@ -595,8 +652,16 @@ def main() -> None:
 
     raw = load_events(args.directory, args.pattern)
     devices = {name: device_of(events) for name, (events, _) in raw.items()}
-    users = [analyze_user(name, events, files) for name, (events, files) in sorted(raw.items())]
-    users = [u for u in users if task_id in u.tasks]
+    # every "Try again" is a new run; logs from before the retry feature count as run 0
+    attempts_of: Dict[str, list] = {}
+    for name, (events, files) in sorted(raw.items()):
+        run_numbers = sorted({ev.get("run", 0) for ev in events})
+        attempts_of[name] = [
+            analyze_user(name, [ev for ev in events if ev.get("run", 0) == run], files)
+            for run in run_numbers
+        ]
+    # sections 1-7 use the first attempt only
+    users = [attempts[0] for attempts in attempts_of.values() if task_id in attempts[0].tasks]
     if args.complete_only:
         users = [u for u in users if u.comparisons.get(task_id) and u.comparisons[task_id].data]
     if not users:
@@ -621,14 +686,16 @@ def main() -> None:
         f"*Generated {datetime.now():%Y-%m-%d %H:%M} from `{args.directory}` — {len(users)} participant(s), "
         f"task `{task_id}`, {len({d for d in doc_of_user.values()})} document(s).*\n",
         "Scores are the raw 0–1 values (the score shown in the app is ROUGE-L × 100). "
-        "**First score** = automatic summary when the task opens, **final score** = the summary that was submitted.\n",
-        section_participants(users, task_id, devices),
+        "**First score** = automatic summary when the task opens, **final score** = the summary that was submitted. "
+        "Sections 1–7 use each participant's first attempt only; retries are in section 8.\n",
+        section_participants(users, task_id, devices, attempts_of),
         section_scores(users, task_id, plots),
         section_time_and_selection(users, task_id, plots),
         section_documents(users, task_id, plots),
         section_task_questionnaire(users, task_id, doc_of_user, plots),
         section_comparison(users, task_id, doc_of_user),
         section_devices(users, task_id, devices),
+        section_retries(users, task_id, attempts_of),
     ]
     with open(out_path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(report) + "\n")

@@ -164,8 +164,7 @@ export function FinishedStep({ lastTaskId, onRetry }: Props) {
             <ScoreCard score={score} />
 
             <Typography color="text.secondary" sx={{ mt: 2, mb: 2 }}>
-              Can you do better? Try again with a new document and improve your
-              score.
+              Can you do better? Try again and improve your score.
             </Typography>
             <Button variant="contained" onClick={onRetry} sx={largePillSx}>
               Try again

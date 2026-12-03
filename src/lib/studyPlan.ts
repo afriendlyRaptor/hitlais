@@ -27,7 +27,7 @@ export const stepLabel = (step: StudyStep) =>
   `${STEP_LABELS[step.kind]} – ${step.taskId}`;
 
 /** The complete, ordered list of screens one participant goes through. */
-/** `run` is 0 for the first attempt and counts up with every retry (new documents). */
+/** `run` is 0 for the first attempt and counts up with every retry (documents are drawn again, repeats are possible). */
 export function buildStudyPlan(userId: string, run = 0): StudyPlan {
   const blocks = RANDOMIZE_BLOCK_ORDER
     ? shuffle(STUDY_BLOCKS, seededRng(userId, 'block-order'))
@@ -54,6 +54,9 @@ export function buildStudyPlan(userId: string, run = 0): StudyPlan {
 
   return {
     steps,
-    documentIds: assignDocuments(taskIds, seededRng(userId, 'documents'), run),
+    documentIds: assignDocuments(
+      taskIds,
+      seededRng(userId, run === 0 ? 'documents' : `documents-run-${run}`)
+    ),
   };
 }
