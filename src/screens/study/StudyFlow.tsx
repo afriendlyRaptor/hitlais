@@ -57,6 +57,11 @@ export function StudyFlow({ userId }: Props) {
 
   useBlockBackNavigation();
 
+  // Every step starts at the top, not where the previous page was scrolled to.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [stepIndex]);
+
   // Layout effect: runs before the new step's own effects log anything.
   useLayoutEffect(() => {
     setLogContext({
