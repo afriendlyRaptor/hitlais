@@ -4,10 +4,12 @@ import { shuffle } from './random';
 /**
  * Maps each task to a document id.
  * Fixed ids of the active dataset are validated; all other tasks draw distinct, still unused ids.
+ * Every retry (`run` 1, 2, ...) moves on to the next documents of the same shuffled pool.
  */
 export function assignDocuments(
   taskIds: string[],
-  rng: () => number
+  rng: () => number,
+  run = 0
 ): Record<string, string> {
   const assigned: Record<string, string> = {};
   const randomTaskIds: string[] = [];
@@ -33,17 +35,16 @@ export function assignDocuments(
   const pool = shuffle(
     DATASET.validIds.filter((id) => !taken.has(id)),
     rng
-  );
+  ).reverse();
 
-  for (const taskId of randomTaskIds) {
-    const id = pool.pop();
-
-    if (id === undefined) {
-      throw new Error('Not enough unused document ids in the dataset');
-    }
-
-    assigned[taskId] = id;
+  if (pool.length < randomTaskIds.length) {
+    throw new Error('Not enough unused document ids in the dataset');
   }
+
+  randomTaskIds.forEach((taskId, i) => {
+    // wraps around once every document has been used
+    assigned[taskId] = pool[(run * randomTaskIds.length + i) % pool.length];
+  });
 
   return assigned;
 }

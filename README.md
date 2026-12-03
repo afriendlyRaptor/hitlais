@@ -56,6 +56,8 @@ To remove the panel completely for the real study, set `ENABLE_ADMIN = false` in
 
 Events are written to `logs/<date>_<userId>.jsonl` in the app's working directory. In production this folder is mounted as a volume by the compose setup. Each generated summary is logged with its scores and the model that produced it (`model_used`).
 
+Every entry has a `run` number: `0` is the first attempt and it counts up each time the participant presses **Try again** on the finish page. A retry uses the same user id (so the same log file, appended) but a new random document, and only repeats the task, without instructions, questionnaire or comparison.
+
 Export with the log token (the token whose SHA-256 is set in `LOG_EXPORT_TOKEN_SHA256`):
 
 ```bash
@@ -68,6 +70,8 @@ Analyze the downloaded files:
 ```bash
 python analyze_study_logs.py LOG_DIR
 ```
+
+For the general study (one task, retries, documents compared) use `python analyze_general_study_logs.py LOG_DIR` instead. It needs `analyze_study_logs.py` in the same folder.
 
 ## Deploy
 

@@ -3,8 +3,10 @@ import { AdminProvider } from '~/components/admin';
 import {
   useAdminMode,
   useBlockBackNavigation,
+  usePersistedState,
   useStudyProgress,
 } from '~/hooks';
+import { numberCodec } from '~/lib/storage';
 import { buildStudyPlan, stepId, stepLabel } from '~/lib/studyPlan';
 import { logAction, setLogContext } from '~/services';
 import { FinishedStep } from './steps/FinishedStep';
@@ -13,7 +15,7 @@ import { QuestionnaireStep } from './steps/QuestionnaireStep';
 import { ComparisonStep } from './steps/comparison/ComparisonStep';
 import { TaskStep } from './steps/task/TaskStep';
 import { StudyProgressContext } from '~/components/app-bar';
-import { ENABLE_ADMIN } from '~/config';
+import { ENABLE_ADMIN, storageKeys } from '~/config';
 
 type Props = {
   userId: string;
@@ -21,7 +23,9 @@ type Props = {
 
 /** Walks the participant through the study plan, one step at a time. */
 export function StudyFlow({ userId }: Props) {
-  const plan = useMemo(() => buildStudyPlan(userId), [userId]);
+  // 0 = first attempt; "Try again" on the finish page starts the next one
+  const [run, setRun] = usePersistedState(storageKeys.run, numberCodec);
+  const plan = useMemo(() => buildStudyPlan(userId, run), [userId, run]);
   const taskSteps = plan.steps.filter(({ kind }) => kind === 'task');
   const lastTaskId = taskSteps[taskSteps.length - 1].taskId;
   const {
@@ -34,6 +38,23 @@ export function StudyFlow({ userId }: Props) {
 
   const progress = { currentStep: step ? stepId(step) : 'finished' };
 
+  // Back to the last task with a new document and a clean start.
+  const retry = () => {
+    logAction('retry_started', { run: run + 1 });
+    [
+      storageKeys.selection,
+      storageKeys.history,
+      storageKeys.activeEntry,
+      storageKeys.timerStart,
+    ].forEach((key) => localStorage.removeItem(key(lastTaskId)));
+    setRun(run + 1);
+    jumpTo(
+      plan.steps.findIndex(
+        ({ kind, taskId }) => kind === 'task' && taskId === lastTaskId
+      )
+    );
+  };
+
   useBlockBackNavigation();
 
   // Layout effect: runs before the new step's own effects log anything.
@@ -42,8 +63,9 @@ export function StudyFlow({ userId }: Props) {
       step: step ? stepId(step) : 'finished',
       taskId: step?.taskId ?? null,
       documentId: step ? plan.documentIds[step.taskId] : null,
+      run,
     });
-  }, [step, plan]);
+  }, [step, plan, run]);
 
   useEffect(() => {
     if (stepIndex === 0) {
@@ -64,7 +86,7 @@ export function StudyFlow({ userId }: Props) {
 
   const renderStep = () => {
     if (!step) {
-      return <FinishedStep lastTaskId={lastTaskId} />;
+      return <FinishedStep lastTaskId={lastTaskId} onRetry={retry} />;
     }
 
     const documentId = plan.documentIds[step.taskId];
@@ -84,7 +106,8 @@ export function StudyFlow({ userId }: Props) {
             key={stepIndex}
             taskId={step.taskId}
             documentId={documentId}
-            onFinish={advance}
+            // retries only repeat the task, then show the finish page again
+            onFinish={run > 0 ? () => jumpTo(plan.steps.length) : advance}
           />
         );
       case 'questionnaire':

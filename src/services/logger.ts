@@ -20,8 +20,8 @@ function isMobileLayout() {
 }
 
 /**
- * Every log entry contains the persisted user ID, the current study step and
- * whether the mobile layout was shown.
+ * Every log entry contains the persisted user ID, the current study step, the
+ * attempt (run) and whether the mobile layout was shown.
  * If there is no user ID, the user is redirected to the login page
  * and the log is not sent.
  */
@@ -33,13 +33,14 @@ export function logAction(type: string, payload?: LogPayload) {
     return;
   }
 
-  const { step, taskId, documentId } = getLogContext();
+  const { step, taskId, documentId, run } = getLogContext();
 
   writeLog({
     userId,
     taskId: taskId ?? 'None',
     documentId,
     step,
+    run,
     mobile: isMobileLayout(),
     type,
     timestamp: Date.now(),

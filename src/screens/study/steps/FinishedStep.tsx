@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Box, CircularProgress, Typography } from '@mui/material';
+import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
+import { largePillSx } from '~/components/common';
 import { StepHeader, StepLayout } from '~/components/study';
 import { useTaskHistory } from '~/hooks';
 import { logAction } from '~/services';
@@ -139,9 +140,11 @@ function ScoreCard({ score }: { score: number }) {
 type Props = {
   /** The last task of the study; its final summary provides the score. */
   lastTaskId: string;
+  /** Starts the task again with a new document. */
+  onRetry: () => void;
 };
 
-export function FinishedStep({ lastTaskId }: Props) {
+export function FinishedStep({ lastTaskId, onRetry }: Props) {
   // The submitted summary's ROUGE-L score (already scaled to 0-100).
   const { active } = useTaskHistory(lastTaskId);
   const score = active?.score;
@@ -159,6 +162,14 @@ export function FinishedStep({ lastTaskId }: Props) {
         {score !== undefined && (
           <>
             <ScoreCard score={score} />
+
+            <Typography color="text.secondary" sx={{ mt: 2, mb: 2 }}>
+              Can you do better? Try again with a new document and improve your
+              score.
+            </Typography>
+            <Button variant="contained" onClick={onRetry} sx={largePillSx}>
+              Try again
+            </Button>
 
             <Typography
               variant="caption"

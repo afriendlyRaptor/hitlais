@@ -65,7 +65,7 @@ export function useSentenceSelection(
       const currentTokenCount = sumTokens(selected, sentenceTokenCounts);
 
       if (currentTokenCount >= TOKEN_LIMIT) {
-        Alertify.error('Die maximale Textmenge wurde erreicht.');
+        Alertify.error('The maximum amount of text has been reached.');
         return;
       }
     }
