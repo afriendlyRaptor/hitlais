@@ -180,7 +180,9 @@ export function TaskStep({ taskId, documentId, onFinish }: Props) {
         id="time-up-dialog"
         title="Time is up"
         description="Time for this task is up. Your current summary will be submitted."
-        confirmLabel="Next"
+        // a summary that is still being generated is part of the submission
+        confirmLabel={session.isAnalyzing ? 'Finishing your summary…' : 'Next'}
+        confirmDisabled={session.isAnalyzing}
         onConfirm={() => {
           logAction('time_up_dialog_confirm', { open: false });
           onFinish();

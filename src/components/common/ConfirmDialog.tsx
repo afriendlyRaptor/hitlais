@@ -15,6 +15,7 @@ type ConfirmDialogProps = {
   description: string;
   cancelLabel?: string;
   confirmLabel?: string;
+  confirmDisabled?: boolean;
   /** Without it the dialog only offers the confirm button and cannot be dismissed. */
   onCancel?: () => void;
   onConfirm: () => void;
@@ -27,6 +28,7 @@ export function ConfirmDialog({
   description,
   cancelLabel = 'Cancel',
   confirmLabel = 'Submit',
+  confirmDisabled = false,
   onCancel,
   onConfirm,
 }: ConfirmDialogProps) {
@@ -48,7 +50,12 @@ export function ConfirmDialog({
       <DialogActions>
         {onCancel && <Button onClick={onCancel}>{cancelLabel}</Button>}
 
-        <Button onClick={onConfirm} variant="contained" autoFocus>
+        <Button
+          onClick={onConfirm}
+          variant="contained"
+          disabled={confirmDisabled}
+          autoFocus
+        >
           {confirmLabel}
         </Button>
       </DialogActions>
