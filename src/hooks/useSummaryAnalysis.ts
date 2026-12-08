@@ -69,6 +69,14 @@ export function useSummaryAnalysis(
     } catch (error) {
       console.error('Analysis failed:', error);
 
+      // Ends up in the participant's log file; the real server error is in logs/server_errors.log.
+      logAction('analysis_failed', {
+        error: error instanceof Error ? error.message : String(error),
+        selected_count: selectedSentences.length,
+        online: navigator.onLine,
+        user_agent: navigator.userAgent,
+      });
+
       Alertify.error('Failed to generate or compare summary.');
     } finally {
       setIsAnalyzing(false);

@@ -1,8 +1,14 @@
 'use server';
 
+import fs from 'fs';
+import { resolve } from 'path';
+
 const TIMEOUT_MS = 15_000;
 const MAX_TEXT_LENGTH = 20_000;
 const SUMMARY_MAX_LENGTH = 500;
+const LOG_DIR = resolve('logs');
+// Not .jsonl, so the study analysis scripts do not read it as a participant.
+const ERROR_LOG = resolve(LOG_DIR, 'server_errors.log');
 
 export interface AnalyzeResult {
   job_id: string;
@@ -46,6 +52,27 @@ async function callApi<T>(
   }
 
   return response.json();
+}
+
+/** Appends the real error to the server log; React hides it from the browser in production. */
+function logServerError(error: unknown) {
+  console.error('analyzeText failed:', error);
+
+  const details =
+    error instanceof Error
+      ? { name: error.name, message: error.message, stack: error.stack }
+      : { message: String(error) };
+
+  try {
+    fs.mkdirSync(LOG_DIR, { recursive: true });
+    fs.appendFileSync(
+      ERROR_LOG,
+      JSON.stringify({ time: new Date().toISOString(), ...details }) + '\n',
+      'utf8'
+    );
+  } catch (writeError) {
+    console.error('Failed to write error log:', writeError);
+  }
 }
 
 async function runAnalysis(
@@ -116,8 +143,7 @@ export async function analyzeText(
   try {
     return await runAnalysis(text, reference);
   } catch (error) {
-    // React hides server errors in production, so log the real one here.
-    console.error('analyzeText failed:', error);
+    logServerError(error);
     throw error;
   }
 }
