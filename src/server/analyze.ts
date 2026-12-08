@@ -3,7 +3,7 @@
 import fs from 'fs';
 import { resolve } from 'path';
 
-const TIMEOUT_MS = 15_000;
+const TIMEOUT_MS = 60_000;
 const MAX_TEXT_LENGTH = 20_000;
 const SUMMARY_MAX_LENGTH = 500;
 const LOG_DIR = resolve('logs');
