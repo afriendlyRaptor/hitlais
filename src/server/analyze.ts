@@ -48,8 +48,7 @@ async function callApi<T>(
   return response.json();
 }
 
-/** Generates a summary of `text` on the remote server and scores it against `reference`. */
-export async function analyzeText(
+async function runAnalysis(
   text: string,
   reference: string
 ): Promise<{ result: AnalyzeResult }> {
@@ -107,4 +106,18 @@ export async function analyzeText(
       response_time_seconds: Math.round((Date.now() - start) / 10) / 100,
     },
   };
+}
+
+/** Generates a summary of `text` on the remote server and scores it against `reference`. */
+export async function analyzeText(
+  text: string,
+  reference: string
+): Promise<{ result: AnalyzeResult }> {
+  try {
+    return await runAnalysis(text, reference);
+  } catch (error) {
+    // React hides server errors in production, so log the real one here.
+    console.error('analyzeText failed:', error);
+    throw error;
+  }
 }
