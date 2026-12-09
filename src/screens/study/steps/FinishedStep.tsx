@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import { largePillSx } from '~/components/common';
 import { StepHeader, StepLayout } from '~/components/study';
 import { useTaskHistory } from '~/hooks';
 import { logAction } from '~/services';
+import { submitScore, type HighscoreResult } from '~/server/highscore';
 
 const CONFETTI_COLORS = ['#ffc107', '#ff7043', '#26c6da', '#ec407a', '#7e57c2'];
 const CONFETTI_COUNT = 24;
@@ -137,6 +138,36 @@ function ScoreCard({ score }: { score: number }) {
   );
 }
 
+/** Saves the score as the new highscore if it beats the old one, then shows the result. */
+function Highscore({ score }: { score: number }) {
+  const [result, setResult] = useState<HighscoreResult | null>(null);
+  const submitted = useRef(false);
+
+  useEffect(() => {
+    // Only submit once, even if React runs this effect twice in development.
+    if (submitted.current) {
+      return;
+    }
+    submitted.current = true;
+
+    submitScore(score)
+      .then(setResult)
+      .catch((error) => console.error('Highscore failed:', error));
+  }, [score]);
+
+  if (!result) {
+    return null;
+  }
+
+  return (
+    <Typography variant="h6" sx={{ fontWeight: 700 }}>
+      {result.isNewHighscore
+        ? 'You have set a new highscore!'
+        : `The current highscore is: ${result.highscore.toFixed(1)}`}
+    </Typography>
+  );
+}
+
 type Props = {
   /** The last task of the study; its final summary provides the score. */
   lastTaskId: string;
@@ -162,6 +193,7 @@ export function FinishedStep({ lastTaskId, onRetry }: Props) {
         {score !== undefined && (
           <>
             <ScoreCard score={score} />
+            <Highscore score={score} />
 
             <Typography color="text.secondary" sx={{ mt: 2, mb: 2 }}>
               Can you do better? Try again and improve your score.
