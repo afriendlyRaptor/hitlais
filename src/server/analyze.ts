@@ -5,7 +5,7 @@ import { resolve } from 'path';
 
 const TIMEOUT_MS = 60_000;
 const MAX_TEXT_LENGTH = 20_000;
-const SUMMARY_MAX_LENGTH = 500;
+const SUMMARY_MAX_LENGTH = 300;
 const LOG_DIR = resolve('logs');
 // Not .jsonl, so the study analysis scripts do not read it as a participant.
 const ERROR_LOG = resolve(LOG_DIR, 'server_errors.log');
