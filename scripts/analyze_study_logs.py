@@ -539,14 +539,19 @@ def plot_improvement(users: List[UserData], tasks: List[str], style: dict, paths
         ax.set_xticks(range(len(tasks)))
         ax.set_xticklabels(tasks)
         ax.margins(y=0.22 if crowded else 0.15)
+        lo, hi = ax.get_ylim()                    # bars have sticky edges at 0: pad manually so labels fit
+        pad = (hi - lo) * (0.22 if crowded else 0.15)
+        ax.set_ylim(min(lo, -pad * 0.4) if hi <= 0 else lo, max(hi, pad * 0.4) if lo >= 0 else hi + (pad if hi <= 0 else 0))
         ax.grid(axis="y", alpha=0.3)
     if not any_data:
         plt.close(fig)
         return False
     handles, labels = axes.flat[0].get_legend_handles_labels()
     fig.suptitle("Overall improvement from first to final score (positive = final score is higher)")
-    fig.tight_layout(rect=[0, 0.06, 1, 0.96])
-    fig.legend(handles, labels, loc="lower center", ncol=min(8, len(labels)), frameon=False, title="user")
+    ncol = min(4, len(labels))
+    rows = math.ceil(len(labels) / ncol)
+    fig.tight_layout(rect=[0, 0.035 * rows + 0.02, 1, 0.96])
+    fig.legend(handles, labels, loc="lower center", ncol=ncol, frameon=False)
     save_all(fig, paths)
     plt.close(fig)
     return True
@@ -833,7 +838,19 @@ def tex_table(t: Table) -> str:
     headers = [t.headers[i] for i in keep]
     rows = [[r[i] for i in keep] for r in t.rows]
     n = len(headers)
-    spec = ("l" * (n - 1) + r"p{0.6\linewidth}") if t.text_col else "l" + "c" * (n - 1)
+    if t.text_col:                          # long-text columns wrap (p{}), the others stay compact
+        lens = [[len(str(h))] + [len(str(r[j])) for r in rows] for j, h in enumerate(headers)]
+        long_cols = [j for j, ls in enumerate(lens) if max(ls) > 30] or [n - 1]
+        short_w = sum(0.012 * max(lens[j]) + 0.03 for j in range(n) if j not in long_cols)
+        weights = {j: min(sum(lens[j]) / len(lens[j]), 120) + 5 for j in long_cols}
+        room = max(0.9 - short_w, 0.15 * len(long_cols))
+        def pw(j):                          # share of the room, but never narrower than the longest header word
+            word = max((len(w) for w in str(headers[j]).split()), default=1)
+            return max(room * weights[j] / sum(weights.values()) - 0.03, 0.012 * word + 0.01)
+        spec = "".join(f"p{{{pw(j):.3f}\\linewidth}}" if j in long_cols
+                       else "l" for j in range(n))
+    else:
+        spec = "l" + "c" * (n - 1)
     body = [r"\begin{tabular}{" + spec + "}", r"\toprule",
             r"\rowcolor{" + HEAD_COLOR + "}",
             " & ".join(r"\textcolor{black}{\textbf{" + tex_escape(h) + "}}" if h else "" for h in headers)
@@ -860,8 +877,8 @@ def tex_table(t: Table) -> str:
         body.append(pre + " & ".join(cells) + r" \\")
     body += [r"\bottomrule", r"\end{tabular}"]
     tab = "\n".join(body)
-    if wide:                                                 # still too wide: scale to text width
-        tab = "\\resizebox{\\linewidth}{!}{%\n" + tab + "%\n}"
+    # safety net for every table: shrink to the text width if (and only if) it is wider
+    tab = "\\resizebox{\\ifdim\\width>\\linewidth\\linewidth\\else\\width\\fi}{!}{%\n" + tab + "%\n}"
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
              r"\renewcommand{\arraystretch}{1.2}", r"\rowcolors{2}{" + ROW_COLOR + "}{white}"]
     if t.caption:
