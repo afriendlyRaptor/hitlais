@@ -16,6 +16,8 @@ services:
     # Study logs written by src/server/log.ts (one JSONL file per user per day).
     volumes:
       - ./volumes/logs:/app/logs
+    tmpfs:
+      - /app/highscore
 
   tailscale:
     container_name: sentence-tailscale
