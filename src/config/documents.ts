@@ -25,7 +25,7 @@ const DATASETS: Record<string, DatasetConfig> = {
   gov_report: {
     model: 'gov_report',
     folder: 'gov_documents',
-    validIds: ['R44413', 'R46269', 'R46292', 'R45846', 'R46214'],
+    validIds: ['R44413', 'R46269', 'R46292'],
     fixedIds: { taskB: 'R41799', taskC: '98-756' },
   },
 };
